@@ -13,6 +13,7 @@ export interface TestCase {
    * should stop then, since a retry only starts once it is over.
    */
   run: (options: { signal: AbortSignal }) => Promise<void> | void;
+  /** Runs after every iteration, whether it succeeded or not */
   afterTest?: () => Promise<void> | void;
   duration?: number;
   getScore?: (result: AveragedTestCaseResult) => number;
@@ -60,6 +61,7 @@ export class SingleIterationTester {
 
   public async executeTestCase(): Promise<void> {
     const { beforeTest, run, afterTest, duration } = this.testCase;
+    let isCleanUpDue = true;
 
     try {
       if (beforeTest) await beforeTest();
@@ -70,6 +72,7 @@ export class SingleIterationTester {
       await this.performanceMeasurer.runWhileMeasuring((signal) => run({ signal }));
       const measures = await this.performanceMeasurer.stop(duration);
 
+      isCleanUpDue = false;
       if (afterTest) await afterTest();
 
       this.setCurrentTestCaseIterationResult(measures, "SUCCESS");
@@ -99,7 +102,22 @@ export class SingleIterationTester {
         },
         "FAILURE"
       );
+      if (isCleanUpDue) await this.cleanUpAfterFailure();
       throw error;
+    }
+  }
+
+  /** The next iteration, or the retry of this one, must not start from what the test left behind */
+  private async cleanUpAfterFailure() {
+    try {
+      await this.testCase.afterTest?.();
+    } catch (error) {
+      // The failure of the test is the one worth reporting, and may well explain this one
+      Logger.error(
+        `Could not clean up after the failed test: ${
+          error instanceof Error ? error.message : "unknown error"
+        }`
+      );
     }
   }
 

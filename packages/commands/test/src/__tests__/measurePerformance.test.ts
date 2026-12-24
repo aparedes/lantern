@@ -285,6 +285,61 @@ describe("measurePerformance", () => {
     });
   });
 
+  describe("afterTest", () => {
+    /** Runs one iteration and its retry, `failingSteps` throwing the first time they run */
+    const runWithRetry = async (failingSteps: string[], maxRetries = 1) => {
+      const steps: string[] = [];
+      const step = (name: string) => async () => {
+        const isFirstTime = !steps.includes(name);
+        steps.push(name);
+        if (isFirstTime && failingSteps.includes(name)) throw new Error(`${name} failed`);
+      };
+      const result = await measurePerformance(
+        "com.example",
+        { beforeTest: step("before"), run: step("run"), afterTest: step("after") },
+        { iterationCount: 1, maxRetries }
+      ).catch((error: Error) => error);
+
+      return { steps, result };
+    };
+
+    it("runs after a failed test too, before its retry", async () => {
+      const { steps } = await runWithRetry(["run"]);
+      expect(steps).toEqual(["before", "run", "after", "before", "run", "after"]);
+    });
+
+    it("runs when beforeTest failed, which may have done part of its work", async () => {
+      const { steps } = await runWithRetry(["before"]);
+      expect(steps).toEqual(["before", "after", "before", "run", "after"]);
+    });
+
+    it("runs after the last failure, when no retry is left", async () => {
+      const { steps, result } = await runWithRetry(["run"], 0);
+      expect(steps).toEqual(["before", "run", "after"]);
+      expect(result).toEqual(new Error("Max number of retries reached."));
+    });
+
+    it("fails the iteration when it fails, and does not run twice for it", async () => {
+      const { steps } = await runWithRetry(["after"]);
+      expect(steps).toEqual(["before", "run", "after", "before", "run", "after"]);
+    });
+
+    it("does not hide why the test failed when it fails as well", async () => {
+      const logError = spyOn(Logger, "error");
+      try {
+        const { steps } = await runWithRetry(["run", "after"]);
+        expect(steps).toEqual(["before", "run", "after", "before", "run", "after"]);
+        expect(logError.mock.calls.flat()).toEqual([
+          "Could not clean up after the failed test: after failed",
+          "Iteration 1/1 failed: run failed",
+          "Ignoring measure and retrying... (retry 1/1)",
+        ]);
+      } finally {
+        logError.mockRestore();
+      }
+    });
+  });
+
   it("throws an error if no measures are returned", async () => {
     runTest.mockImplementationOnce(async () => Promise.resolve());
     await expect(

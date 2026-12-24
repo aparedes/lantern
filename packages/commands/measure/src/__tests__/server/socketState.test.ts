@@ -8,13 +8,8 @@ import {
   updateMeasuresReducer,
   useSocketState,
 } from "../../socket/socketState";
-import {
-  ClientToServerEvents,
-  ServerToClientEvents,
-  SocketData,
-  SocketEvents,
-} from "../../socket/socketInterface";
-import { TypedSocketBase } from "../../socket/typedSocket";
+import { SocketData, SocketEvents } from "../../socket/socketInterface";
+import { FakeServerSocket } from "../utils/FakeServerSocket";
 
 const emptyState: SocketData = {
   isMeasuring: false,
@@ -270,25 +265,6 @@ describe("getAppendedMeasures", () => {
     expect(appendMeasuresReducer(withResult, appended ?? [])).toEqual(next);
   });
 });
-
-/** The server's end of a connection: records what is sent, and lets a test play the client. */
-class FakeServerSocket extends TypedSocketBase<ServerToClientEvents, ClientToServerEvents> {
-  readonly emitted: [event: string, ...args: unknown[]][] = [];
-
-  get connected() {
-    return true;
-  }
-
-  emit(event: string, ...args: unknown[]) {
-    this.emitted.push([event, ...args]);
-  }
-
-  disconnect() {}
-
-  receive(event: string, ...args: unknown[]) {
-    this.dispatch(event, args);
-  }
-}
 
 describe("useSocketState", () => {
   it("sends the whole state again when the client asks for it, even after deltas", () => {

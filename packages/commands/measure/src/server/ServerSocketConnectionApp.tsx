@@ -13,6 +13,12 @@ export const ServerSocketConnectionApp = ({ socket, url }: { socket: SocketType;
   useLogSocketEvents(socket);
   const [state, setState] = useSocketState(socket, getPlatform());
   const performanceMeasureRef = React.useRef<PerformanceMeasurer | null>(null);
+  // A run outlives the connection it was started from (the page can be reloaded meanwhile): what
+  // goes wrong with it is reported to the page connected by then
+  const currentSocketRef = React.useRef(socket);
+  useEffect(() => {
+    currentSocketRef.current = socket;
+  }, [socket]);
 
   const stop = useCallback(async () => {
     const measurer = performanceMeasureRef.current;
@@ -69,10 +75,14 @@ export const ServerSocketConnectionApp = ({ socket, url }: { socket: SocketType;
         await measurer.start(() => updateMeasures(measurer.measures || []));
         // Rejects when the profiler never reports a first measure or exits early
         await measurer.waitUntilMeasuring();
+        // Rejects when it exits later on: nothing else would tell that no more measures will come
+        await measurer.waitUntilStopped();
       } catch (error) {
+        // What runs next to the profiler (atrace) outlives it, and would disturb the next run
+        measurer.forceStop();
         const message = error instanceof Error ? error.message : String(error);
         Logger.error(message);
-        socket.emit(SocketEvents.SEND_ERROR, message);
+        currentSocketRef.current.emit(SocketEvents.SEND_ERROR, message);
         if (performanceMeasureRef.current === measurer) {
           setState({ isMeasuring: false });
         }

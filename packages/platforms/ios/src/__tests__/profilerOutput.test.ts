@@ -322,6 +322,8 @@ describe("IOSProfiler.startSession", () => {
     const ended = jest.fn();
     session.on("ended", ended);
 
+    // The binary tears the poll down first, and only then says why it was over
+    child.stream({ type: "status", event: "stopped" });
     child.stream({ type: "status", event: "ended", detail: "sysmontap: Closed" });
     await session.ended;
 

@@ -1,6 +1,6 @@
-import { AveragedTestCaseResult } from "@lantern/types";
+import { AveragedTestCaseResult, TestCaseIterationResult } from "@lantern/types";
 import { roundToDecimal } from "../utils/round";
-import { average } from "./averageIterations";
+import { average, averageEachIteration, getAveragedIterations } from "./averageIterations";
 import { getAverageCpuUsage } from "./cpu";
 import { getAverageFPSUsage } from "./fps";
 import { canComputeHighCpuUsage, getThreadLockedRatio } from "./highCpu";
@@ -17,19 +17,10 @@ const clampToPercentage = (value: number) => Math.min(Math.max(0, value), 100);
 
 /**
  * Share of the run (in [0, 1]) during which at least one thread was locking its CPU: the
- * per-iteration fraction of "locked" polls, averaged over the non-failed iterations. Falls
- * back to the averaged measures when no such iteration has measures.
+ * per-iteration fraction of "locked" polls, averaged over the iterations.
  */
-const getTimePercentageThreadlocked = (result: AveragedTestCaseResult) => {
-  if (!canComputeHighCpuUsage(result)) return 0;
-
-  const iterationsWithMeasures = result.iterations.filter(
-    (iteration) => iteration.status !== "FAILURE" && iteration.measures.length > 0
-  );
-  const ratios =
-    iterationsWithMeasures.length > 0
-      ? iterationsWithMeasures.map((iteration) => getThreadLockedRatio(iteration.measures))
-      : [getThreadLockedRatio(result.average.measures)];
+const getTimePercentageThreadlocked = (iterations: TestCaseIterationResult[]) => {
+  const ratios = iterations.map((iteration) => getThreadLockedRatio(iteration.measures));
 
   return Math.min(Math.max(0, average(ratios) ?? 0), 1);
 };
@@ -37,8 +28,12 @@ const getTimePercentageThreadlocked = (result: AveragedTestCaseResult) => {
 export const getScore = (result: AveragedTestCaseResult) => {
   if (result.average.measures.length === 0) return 0;
 
-  const averageUIFPS = getAverageFPSUsage(result.average.measures);
-  const averageCPUUsage = getAverageCpuUsage(result.average.measures);
+  const averagedIterations = getAveragedIterations(result.iterations);
+  // The averaged run stands in for the iterations when the result does not carry them
+  const iterations = averagedIterations.length > 0 ? averagedIterations : [result.average];
+  const iterationAverages = averageEachIteration(iterations);
+  const averageUIFPS = getAverageFPSUsage(iterationAverages);
+  const averageCPUUsage = getAverageCpuUsage(iterationAverages);
 
   const scores = [calculateCpuScore(averageCPUUsage)];
 
@@ -47,7 +42,9 @@ export const getScore = (result: AveragedTestCaseResult) => {
     scores.push(clampToPercentage(fpsScore));
   }
 
-  const timePercentageThreadlocked = getTimePercentageThreadlocked(result);
+  const timePercentageThreadlocked = canComputeHighCpuUsage(result)
+    ? getTimePercentageThreadlocked(iterations)
+    : 0;
 
   return roundToDecimal(
     clampToPercentage((average(scores) ?? 0) * (1 - timePercentageThreadlocked)),

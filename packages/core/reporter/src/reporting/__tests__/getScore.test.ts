@@ -69,6 +69,20 @@ describe("getScore", () => {
     ).toBe(50);
   });
 
+  it("weighs every iteration the same, however long it ran", () => {
+    const calm = measure({ UI: 20 }, 60);
+    const heavy = measure({ UI: 80 }, 30);
+    // averaged FPS: (37.5 + 60) / 2 = 48.75 -> 81.25; cpu: (65 + 20) / 2 = 42.5 -> 100
+    expect(getScore(buildResult([[calm, heavy, heavy, heavy], [calm]]))).toBe(91);
+  });
+
+  it("scores the averaged run when the result does not carry its iterations", () => {
+    const result = buildResult([[measure({ UI: 50 }, 30)]]);
+
+    expect(getScore(result)).toBe(75);
+    expect(getScore({ ...result, iterations: [] })).toBe(75);
+  });
+
   it("ignores high CPU usage when the only thread is 'Total'", () => {
     expect(getScore(buildResult([[measure({ Total: 95 }, 60)]]))).toBe(93);
   });

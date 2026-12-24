@@ -1,9 +1,13 @@
-import { AveragedTestCaseResult, Measure } from "@lantern/types";
-import { getAverageCpuUsagePerProcess } from "@lantern/reporter";
+import { AveragedTestCaseResult } from "@lantern/types";
+import { averageEachIteration, getAverageCpuUsagePerProcess } from "@lantern/reporter";
 import Table, { HeadCell } from "./Table";
 
 const keyBy = <T,>(items: T[], key: (item: T) => string): { [key: string]: T } =>
   Object.fromEntries(items.map((item) => [key(item), item]));
+
+// TODO: performance is probably not great here
+const getAverageCpuUsagePerThread = (result: AveragedTestCaseResult) =>
+  getAverageCpuUsagePerProcess(averageEachIteration(result.iterations));
 
 const reportHeadCells: HeadCell[] = [
   {
@@ -35,11 +39,9 @@ export const ComparativeThreadTable = ({
   selectedThreads: string[];
   setSelectedThreads: (threads: string[]) => void;
 }) => {
-  const allMeasures = results.map((result) => {
-    const measures = result.average.measures;
-    // TODO: performance is probably not great here
-    return keyBy(getAverageCpuUsagePerProcess(measures), (measure) => measure.processName);
-  });
+  const allMeasures = results.map((result) =>
+    keyBy(getAverageCpuUsagePerThread(result), (measure) => measure.processName)
+  );
 
   const allThreadNames = [
     ...new Set(
@@ -89,23 +91,20 @@ export const ComparativeThreadTable = ({
 };
 
 export const ThreadTable = ({
-  measures,
+  result,
   selectedThreads,
   setSelectedThreads,
 }: {
-  measures: Measure[];
+  result: AveragedTestCaseResult;
   selectedThreads: string[];
   setSelectedThreads: (threads: string[]) => void;
 }) => {
-  // TODO: performance is probably not great here
-  const averagePerProcess = getAverageCpuUsagePerProcess(measures);
-
   const currentMeasures = keyBy(
-    getAverageCpuUsagePerProcess(measures.slice(-1)),
+    getAverageCpuUsagePerProcess(result.average.measures.slice(-1)),
     (measure) => measure.processName
   );
 
-  const rows = averagePerProcess.map((measure) => ({
+  const rows = getAverageCpuUsagePerThread(result).map((measure) => ({
     name: measure.processName,
     averageCpuUsage: measure.cpuUsage,
     currentCpuUsage: currentMeasures[measure.processName]?.cpuUsage || 0,

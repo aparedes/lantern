@@ -383,6 +383,19 @@ describe("AndroidProfiler", () => {
       expect(error).not.toHaveBeenCalled();
     });
 
+    it("stop() after the profiler exited on its own only stops the tracing", async () => {
+      const session = new AndroidProfiler().startSession("com.example");
+      await launched(session);
+      const { child } = profilerProcess()!;
+      child.emit("close", 255, null);
+
+      await session.stop();
+
+      // Nothing to interrupt, so no "did not exit after SIGINT" warning 3 s later either
+      expect(child.kill).not.toHaveBeenCalled();
+      expect(atraceProcesses()[0].child.kill).toHaveBeenCalledTimes(1);
+    });
+
     it("dispose() kills the profiler and atrace right away and stops the device's tracing", async () => {
       const session = new AndroidProfiler().startSession("com.example");
       await launched(session);

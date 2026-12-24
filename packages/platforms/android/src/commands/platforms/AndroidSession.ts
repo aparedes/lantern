@@ -125,10 +125,13 @@ export class AndroidProfilingSession extends ProfilingSessionBase {
   protected async doStop(): Promise<void> {
     this.stopRequested = true;
     if (this.profilerProcess) {
-      terminateChild(this.profilerProcess, {
-        onEscalate: () =>
-          Logger.warn(`${this.cfg.profilerName} did not exit after SIGINT, sending SIGKILL`),
-      });
+      // It may have exited on its own already: nothing is left to terminate then
+      if (!this.hasEnded) {
+        terminateChild(this.profilerProcess, {
+          onEscalate: () =>
+            Logger.warn(`${this.cfg.profilerName} did not exit after SIGINT, sending SIGKILL`),
+        });
+      }
       await this.ended;
     } else {
       // `launch()` ends the session itself when it reaches the spawn point after a stop, but

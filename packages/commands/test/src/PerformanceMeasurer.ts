@@ -24,6 +24,10 @@ export class PerformanceMeasurer {
   timingTrace?: Trace;
 
   private forceStopped = false;
+  /** Whether the end of the session is our doing, see `profilerError` */
+  private stopRequested = false;
+  /** Set once the profiler exited on its own: the measures stop there, and the run did not */
+  private profilerError?: Error;
   /** Settles once the profiler reported its first sample or gave up, see `waitUntilMeasuring` */
   private measuringStarted?: Promise<void>;
   /** Settles `measuringStarted` when the measurer is stopped before the profiler reported anything */
@@ -80,6 +84,10 @@ export class PerformanceMeasurer {
     });
     session.on("started", restart);
     session.on("restarted", restart);
+    session.on("ended", (reason) => {
+      if (this.stopRequested) return;
+      this.profilerError = new Error(`The profiler stopped while it was measuring: ${reason}`);
+    });
 
     const timeout = this.options.startTimeout ?? START_MEASURING_TIMEOUT;
 
@@ -94,6 +102,7 @@ export class PerformanceMeasurer {
       };
 
       const timeoutId = setTimeout(() => {
+        this.stopRequested = true;
         session.dispose();
         settle(() =>
           reject(
@@ -133,6 +142,16 @@ export class PerformanceMeasurer {
   }
 
   /**
+   * Resolves once the measurer was stopped, i.e. never while the run goes on. Rejects if the
+   * profiler exits on its own (it crashed, the device got disconnected...), since no more measures
+   * will come: the ones received so far only cover the beginning of the run.
+   */
+  async waitUntilStopped(): Promise<void> {
+    await this.session?.ended;
+    if (this.profilerError) throw this.profilerError;
+  }
+
+  /**
    * Runs `task` while waiting for the profiler to start measuring, and fails as soon as the
    * profiler cannot, rather than once `task` is over. The wait cannot come before `task`: on
    * Android the profiler only takes its first sample once the app runs, and the app may be
@@ -147,10 +166,16 @@ export class PerformanceMeasurer {
 
   forceStop() {
     this.forceStopped = true;
+    this.stopRequested = true;
     this.resolvePendingStart?.();
     this.session?.dispose();
   }
 
+  /**
+   * Stops the session and returns what it measured. Rejects when the profiler exited on its own
+   * before that (see `waitUntilStopped`), unless `forceStop()` was called first: that is how to
+   * get the measures of a run known to have failed.
+   */
   async stop(duration?: number): Promise<TestCaseIterationResult> {
     // The run may be over before the profiler took its first sample (see `runWhileMeasuring`):
     // give it its chance rather than reporting no measures — or its failure to start, if any.
@@ -161,7 +186,8 @@ export class PerformanceMeasurer {
 
     if (duration) {
       // Hack to wait for the duration to be reached in case test case has finished before
-      await waitFor(() => (getMeasureOffsets(this.measures).at(-1) ?? -1) >= duration, {
+      const isDurationReached = () => (getMeasureOffsets(this.measures).at(-1) ?? -1) >= duration;
+      await waitFor(() => this.profilerError !== undefined || isDurationReached(), {
         checkInterval: POLLING_INTERVAL,
         timeout: duration * 2,
         errorMessage:
@@ -169,7 +195,10 @@ export class PerformanceMeasurer {
       });
     }
 
+    if (this.profilerError && !this.forceStopped) throw this.profilerError;
+
     // Waits for the profiler to exit: every measure it printed has been delivered by then
+    this.stopRequested = true;
     await this.session?.stop();
 
     if (duration) {

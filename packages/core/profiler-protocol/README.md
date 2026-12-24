@@ -29,7 +29,7 @@ callers log and skip).
 | iOS      | `target`      | Attached to a process (`pid`, `name`)                                          |
 | iOS      | `targetLost`  | The process went away, waiting for a relaunch                                  |
 | iOS      | `stalled`     | No sysmontap sample for a while                                                |
-| iOS      | `stopped`     | Clean shutdown after SIGINT, or after a `serve` `stop` request                 |
+| iOS      | `stopped`     | The poll is over: SIGINT, a `serve` `stop` request, or right before `ended`    |
 | iOS      | `ended`       | `serve` only: the poll stream died (`detail` says why); a new poll may follow  |
 
 ### `{"type":"measure",...}` — samples

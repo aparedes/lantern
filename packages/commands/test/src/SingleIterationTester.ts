@@ -64,6 +64,8 @@ export class SingleIterationTester {
       // The test itself may launch the app the profiler is waiting for: do not gate it on the
       // first sample, but do fail it as soon as the profiler gives up
       await this.performanceMeasurer.runWhileMeasuring(run);
+      // Fails if the profiler exited in the middle of the run. That is only looked at once the run
+      // is over: nothing stops a test command, and a retry must not run on top of it
       const measures = await this.performanceMeasurer.stop(duration);
 
       if (afterTest) await afterTest();

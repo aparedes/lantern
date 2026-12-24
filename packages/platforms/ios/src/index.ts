@@ -202,7 +202,10 @@ class IOSProfilingSession extends ProfilingSessionBase {
         Logger.warn(message);
         break;
       case "stopped":
-        this.end("stopped");
+        // The binary also prints it when the stream died, right before the `ended` status that
+        // says why: ending here would lose that reason
+        if (this.stopRequested) this.end("stopped");
+        else Logger.debug(message);
         break;
       case "ended":
         this.end(`the profiler stream ended${line.detail ? ` (${line.detail})` : ""}`);

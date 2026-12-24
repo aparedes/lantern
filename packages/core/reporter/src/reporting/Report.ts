@@ -1,18 +1,20 @@
 import { TestCaseResult, AveragedTestCaseResult, TestCaseIterationResult } from "@lantern/types";
 import { roundToDecimal } from "../utils/round";
-import { average, averageTestCaseResult } from "./averageIterations";
-import { getScore } from "./getScore";
 import {
-  getAverageCpuUsage,
-  getAverageCpuUsagePerProcess,
-  getCpuStats,
-  getThreadsStats,
-} from "./cpu";
-import { getAverageFPSUsage, getFpsStats, getLowestFpsStats } from "./fps";
+  average,
+  averageEachIteration,
+  averageTestCaseResult,
+  getAveragedIterations,
+  getReportedIterations,
+} from "./averageIterations";
+import { getScore } from "./getScore";
+import { getAverageCpuUsagePerProcess, getCpuStats, getThreadsStats } from "./cpu";
+import { getFpsStats, getLowestFpsStats } from "./fps";
 import { getAverageTotalHighCPUUsage, getHighCpuStats } from "./highCpu";
 import { IterationSummary, summarizeIteration } from "./iterationSummary";
-import { getAverageRAMUsage, getRamPeakStats, getRamStats } from "./ram";
+import { getRamPeakStats, getRamStats } from "./ram";
 import { getRuntimeStats } from "./runtime";
+import { findShortIterations } from "./shortIterations";
 
 interface ReportMetrics {
   runtime: number;
@@ -42,13 +44,9 @@ export interface ReportStats {
 export class Report {
   /** The raw result, including failed iterations. */
   private result: TestCaseResult;
-  /**
-   * The iterations the averages, the stats and the iteration selector are computed over: the
-   * ones not explicitly marked as failed (legacy result files carry no status). When every
-   * iteration failed (retries exhausted) they are all kept instead, so that the failed run's
-   * measures and videos can still be inspected next to the other reports.
-   */
+  /** The iterations the iteration selector goes through, see `getReportedIterations`. */
   private reportedIterations: TestCaseIterationResult[];
+  /** Of the iterations the averages and the stats are computed over, see `getAveragedIterations`. */
   private iterationSummaries: IterationSummary[];
   private averagedResult: AveragedTestCaseResult;
   private averageMetrics: ReportMetrics;
@@ -57,12 +55,8 @@ export class Report {
 
   constructor(result: TestCaseResult) {
     this.result = result;
-    const successfulIterations = result.iterations.filter(
-      (iteration) => iteration.status !== "FAILURE"
-    );
-    this.reportedIterations =
-      successfulIterations.length > 0 ? successfulIterations : result.iterations;
-    this.iterationSummaries = this.reportedIterations.map(summarizeIteration);
+    this.reportedIterations = getReportedIterations(result.iterations);
+    this.iterationSummaries = getAveragedIterations(result.iterations).map(summarizeIteration);
     this.averagedResult = averageTestCaseResult({
       ...result,
       iterations: this.reportedIterations,
@@ -75,13 +69,13 @@ export class Report {
     iterationSummaries: IterationSummary[]
   ): ReportMetrics {
     const averageTestRuntime = roundToDecimal(averagedResult.average.time, 0);
-    const averageFPS = getAverageFPSUsage(averagedResult.average.measures);
-    const averageCPU = roundToDecimal(getAverageCpuUsage(averagedResult.average.measures), 1);
+    const averageFPS = average(iterationSummaries.map((summary) => summary.fps));
+    const averageCPU = average(iterationSummaries.map((summary) => summary.cpuUsage)) ?? 0;
     const averageTotalHighCPU = roundToDecimal(
       getAverageTotalHighCPUUsage(averagedResult.averageHighCpuUsage) / 1000,
       1
     );
-    const averageRAM = getAverageRAMUsage(averagedResult.average.measures);
+    const averageRAM = average(iterationSummaries.map((summary) => summary.ram));
     const lowestFPS = average(iterationSummaries.map((summary) => summary.fpsMin));
     const peakRAM = average(iterationSummaries.map((summary) => summary.ramPeak));
 
@@ -89,11 +83,13 @@ export class Report {
       runtime: averageTestRuntime,
       fps: averageFPS !== undefined ? roundToDecimal(averageFPS, 1) : undefined,
       fpsMin: lowestFPS !== undefined ? roundToDecimal(lowestFPS, 1) : undefined,
-      cpu: averageCPU,
+      cpu: roundToDecimal(averageCPU, 1),
       totalHighCpuTime: averageTotalHighCPU,
       ram: averageRAM !== undefined ? roundToDecimal(averageRAM, 1) : undefined,
       ramPeak: peakRAM !== undefined ? roundToDecimal(peakRAM, 1) : undefined,
-      averageCpuUsagePerProcess: getAverageCpuUsagePerProcess(averagedResult.average.measures),
+      averageCpuUsagePerProcess: getAverageCpuUsagePerProcess(
+        averageEachIteration(averagedResult.iterations)
+      ),
     };
   }
 
@@ -115,7 +111,7 @@ export class Report {
   }
 
   public hasMeasures() {
-    return this.reportedIterations[0]?.measures.length > 0;
+    return this.averagedResult.average.measures.length > 0;
   }
 
   public hasVideos() {
@@ -130,6 +126,11 @@ export class Report {
       ...this.result,
       iterations: isInBounds ? [this.reportedIterations[iterationIndex]] : [],
     });
+  }
+
+  /** Indexes, as for `selectIteration`, of the iterations much shorter than the others. */
+  public getShortIterations() {
+    return findShortIterations(this.reportedIterations);
   }
 
   public getAveragedResult() {

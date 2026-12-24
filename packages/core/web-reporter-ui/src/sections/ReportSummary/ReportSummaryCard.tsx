@@ -4,6 +4,7 @@ import { ReportSummaryCardInfoRow } from "./ReportSummaryCardInfoRow";
 import { Score } from "../../components/Score";
 import { Explanations } from "./Explanations";
 import { Difference, isDifferencePositive } from "./Difference";
+import { ShortIterationsNote } from "./ShortIterationsNote";
 import { SummaryStats } from "./SummaryStats";
 import { ThreadStats } from "./ThreadStats";
 
@@ -49,7 +50,10 @@ export const ReportSummaryCard: FunctionComponent<Props> = ({ report, baselineRe
         </div>
       ) : null}
 
-      <div className="h-8" />
+      {/* The note takes the gap above the score: the rows of compared cards stay aligned */}
+      <div className="min-h-8">
+        <ShortIterationsNote report={report} />
+      </div>
 
       <Score report={report} />
 

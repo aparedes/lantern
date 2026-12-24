@@ -84,6 +84,55 @@ describe("<ReporterView />", () => {
     expect(baseElement.innerHTML).toMatchSnapshot();
   });
 
+  describe("uneven iterations", () => {
+    const base: TestCaseResult = require("../../../commands/report/src/example-reports/results1.json");
+    const cutIterations = (iterationNumbers: number[]): TestCaseResult => ({
+      ...base,
+      iterations: base.iterations.map((iteration, i) =>
+        iterationNumbers.includes(i + 1)
+          ? { ...iteration, measures: iteration.measures.slice(0, 4) }
+          : iteration
+      ),
+    });
+    const getNotes = () =>
+      screen.queryAllByTestId("short-iterations").map((note) => note.textContent);
+
+    it("points at the iterations much shorter than the others, in the card they belong to", () => {
+      const { rerender } = render(
+        <IterationsReporterView results={[base, { ...cutIterations([4]), name: "cut" }]} />
+      );
+      expect(getNotes()).toEqual(["⚠️ Iteration 4 is much shorter than the others"]);
+
+      rerender(<IterationsReporterView results={[cutIterations([1, 4, 10])]} />);
+      expect(getNotes()).toEqual(["⚠️ Iterations 1, 4 and 10 are much shorter than the others"]);
+
+      rerender(<IterationsReporterView results={[base]} />);
+      expect(getNotes()).toEqual([]);
+    });
+
+    it("shows the same CPU averages in the summary and in the thread table", () => {
+      const measure = (ui: number) => ({
+        cpu: { perCore: {}, perName: { "UI Thread": ui, RenderThread: 5 } },
+        time: 0,
+      });
+      const iterations = [[10, 30, 30, 30], [10]].map((usages) => ({
+        measures: usages.map(measure),
+        time: 1000,
+        status: "SUCCESS" as const,
+      }));
+
+      const { baseElement } = render(
+        <IterationsReporterView results={[{ name: "Uneven", status: "SUCCESS", iterations }]} />
+      );
+      fireEvent.click(screen.getByText("Other threads"));
+
+      // UI thread: 25% then 10%. The averaged run would give 25% for both iterations
+      const text = getText(baseElement);
+      expect(text).toContain("Average CPU usage\n22.5 %");
+      expect(text).toContain("UI Thread\n17.5\n");
+    });
+  });
+
   describe("device specs", () => {
     const base: TestCaseResult = require("../../../commands/report/src/example-reports/results1.json");
 

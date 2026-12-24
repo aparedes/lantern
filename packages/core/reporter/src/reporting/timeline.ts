@@ -1,4 +1,5 @@
 import { Measure, POLLING_INTERVAL } from "@lantern/types";
+import { median } from "../utils/median";
 
 /**
  * Whether `time` can position the samples: finite and strictly increasing. Result files from
@@ -19,13 +20,6 @@ export const getMeasureOffsets = (measures: Measure[]): number[] =>
   hasUsableTimes(measures)
     ? measures.map((measure) => measure.time - measures[0].time)
     : measures.map((_, i) => i * POLLING_INTERVAL);
-
-const median = (values: number[]) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle];
-};
 
 /**
  * How long each measure covers, in ms: the time since the previous one. The first measure

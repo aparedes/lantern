@@ -98,7 +98,7 @@ export const CPUReport = ({ results }: { results: AveragedTestCaseResult[] }) =>
               />
             ) : (
               <ThreadTable
-                measures={results[0].average.measures}
+                result={results[0]}
                 selectedThreads={selectedThreads}
                 setSelectedThreads={setSelectedThreads}
               />

@@ -164,9 +164,8 @@ describe("Report", () => {
     const report = new Report(buildResult([longIteration, shortIteration]));
     const stats = report.getStats();
 
-    // Averaged measures are truncated to the shortest iteration: (50 + 100) / 2
-    expect(report.getAverageMetrics().cpu).toBe(75);
-    // ...but the stats use the full per-iteration averages: 125 and 100
+    // The averages of the iterations are 125 and 100
+    expect(report.getAverageMetrics().cpu).toBe(112.5);
     expect(stats.cpu.minMaxRange).toEqual([100, 125]);
     expect(stats.cpu.deviationRange).toEqual([100, 125]);
     expect(stats.runtime).toEqual({
@@ -182,6 +181,60 @@ describe("Report", () => {
       deviationRange: [500, 500],
       variationCoefficient: 0,
     });
+  });
+
+  it("counts every iteration in full and only once, however long it ran", () => {
+    // Calm at first, then heavy: the short iteration never got to the heavy part
+    const calm = measure({ UI: 20, JS: 0 }, { fps: 60, ram: 200 });
+    const heavy = measure({ UI: 60, JS: 20 }, { fps: 30, ram: 400 });
+    const full = iteration([calm, heavy, heavy, heavy], 2000);
+    const short = iteration([calm], 500);
+    const report = new Report(buildResult([full, short, full, full]));
+
+    // 3 iterations at 65% CPU, 37.5 FPS and 350 MB, one at 20%, 60 FPS and 200 MB
+    expect(report.getAverageMetrics()).toMatchObject({
+      runtime: 1625,
+      cpu: 53.8,
+      fps: 43.1,
+      ram: 312.5,
+      averageCpuUsagePerProcess: [
+        { processName: "UI", cpuUsage: 42.5 },
+        { processName: "JS", cpuUsage: 11.3 },
+      ],
+    });
+    expect(report.score).toBe(85);
+    expect(report.getAveragedResult().average.measures).toHaveLength(4);
+  });
+
+  it("leaves iterations without measures out of the averages and the stats", () => {
+    const report = new Report(buildResult([iteration([], 0), SUCCESSFUL_ITERATION_1]));
+    const withoutEmptyIteration = new Report(buildResult([SUCCESSFUL_ITERATION_1]));
+
+    // It can still be selected
+    expect(report.getIterationCount()).toBe(2);
+    expect(report.selectIteration(0).hasMeasures()).toBe(false);
+    expect(report.hasMeasures()).toBe(true);
+    expect(report.getAverageMetrics()).toEqual(withoutEmptyIteration.getAverageMetrics());
+    expect(report.getStats()).toEqual(withoutEmptyIteration.getStats());
+    expect(report.score).toBe(withoutEmptyIteration.score);
+  });
+
+  it("points at the iterations much shorter than the others", () => {
+    const lasting = (sampleCount: number) =>
+      iteration(Array(sampleCount).fill(measure({ UI: 10 })), sampleCount * POLLING_INTERVAL);
+    const shortIterations = (iterations: TestCaseIterationResult[]) =>
+      new Report(buildResult(iterations)).getShortIterations();
+
+    expect(shortIterations([lasting(40), lasting(4), lasting(38), lasting(42)])).toEqual([1]);
+    expect(shortIterations([lasting(40), lasting(4), lasting(38), lasting(0)])).toEqual([1, 3]);
+    // Half as long as the others is not that short, and one long iteration does not make the
+    // others short
+    expect(shortIterations([lasting(40), lasting(20), lasting(38), lasting(42)])).toEqual([]);
+    expect(shortIterations([lasting(10), lasting(10), lasting(400)])).toEqual([]);
+    expect(shortIterations([lasting(4)])).toEqual([]);
+    expect(shortIterations([])).toEqual([]);
+    // Same numbering as `selectIteration`, which skips the failed iterations
+    expect(shortIterations([FAILED_ITERATION, lasting(40), lasting(4), lasting(40)])).toEqual([1]);
   });
 
   it("caches stats and score across calls", () => {

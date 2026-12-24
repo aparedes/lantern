@@ -1,5 +1,5 @@
 import "../utils/test/mockChildProcess";
-import { describe, it, expect, spyOn } from "bun:test";
+import { describe, it, expect, spyOn, mock, afterAll } from "bun:test";
 import { LogLevel, Logger } from "@lantern/logger";
 import { waitFor } from "@lantern/profiler";
 import { PerformanceMeasurer } from "../PerformanceMeasurer";
@@ -15,6 +15,9 @@ Logger.setLogLevel(LogLevel.SILENT);
 
 const loggerDebug = spyOn(Logger, "debug");
 const loggerError = spyOn(Logger, "error");
+
+// The next test files run in the same process: give them the real `child_process` back
+afterAll(() => mock.restore());
 
 describe("PerformanceMeasurer", () => {
   it("handles profiler status events and markers correctly", async () => {

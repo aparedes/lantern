@@ -8,7 +8,11 @@ import { PerformanceMeasurer } from "./PerformanceMeasurer";
 
 export interface TestCase {
   beforeTest?: () => Promise<void> | void;
-  run: () => Promise<void> | void;
+  /**
+   * `signal` is aborted when the profiler fails: the iteration cannot succeed anymore, and the test
+   * should stop then, since a retry only starts once it is over.
+   */
+  run: (options: { signal: AbortSignal }) => Promise<void> | void;
   afterTest?: () => Promise<void> | void;
   duration?: number;
   getScore?: (result: AveragedTestCaseResult) => number;
@@ -62,10 +66,8 @@ export class SingleIterationTester {
 
       await this.performanceMeasurer.start();
       // The test itself may launch the app the profiler is waiting for: do not gate it on the
-      // first sample, but do fail it as soon as the profiler gives up
-      await this.performanceMeasurer.runWhileMeasuring(run);
-      // Fails if the profiler exited in the middle of the run. That is only looked at once the run
-      // is over: nothing stops a test command, and a retry must not run on top of it
+      // first sample, but do stop it as soon as the profiler gives up
+      await this.performanceMeasurer.runWhileMeasuring((signal) => run({ signal }));
       const measures = await this.performanceMeasurer.stop(duration);
 
       if (afterTest) await afterTest();

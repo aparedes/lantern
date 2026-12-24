@@ -143,8 +143,8 @@ const runTest = async ({
 
       if (beforeEachCommand) await executeAsync(beforeEachCommand);
     },
-    run: async () => {
-      await executeAsync(testCommand);
+    run: async ({ signal }) => {
+      await executeAsync(testCommand, { signal });
     },
     afterTest: async () => {
       if (afterEachCommand) await executeAsync(afterEachCommand);

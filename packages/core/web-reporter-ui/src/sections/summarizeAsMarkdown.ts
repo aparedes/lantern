@@ -2,14 +2,14 @@ import { Report, roundToDecimal } from "@lantern/reporter";
 import { describeFindings } from "./describeFindings";
 import { describeRun } from "./describeRun";
 import { formatChange } from "./Results/formatChange";
-import { formatMetric, getShownMetrics } from "./Results/metrics";
+import { formatMetric, getShownMetrics, hasFigures } from "./Results/metrics";
 
 const escapeCell = (text: string) => text.replaceAll("|", "\\|");
 
 /** The report in a few lines, to paste in a pull request. */
 export const summarizeAsMarkdown = (reports: Report[]) => {
   const findings = describeFindings(reports);
-  const baseline = reports.find((report) => report.status !== "FAILURE" && report.hasMeasures());
+  const baseline = reports.find(hasFigures);
 
   const rows = [
     ["", ...reports.map(({ name }) => name)],
@@ -36,8 +36,8 @@ export const summarizeAsMarkdown = (reports: Report[]) => {
   ];
 
   return [
-    ...(findings ? [`**${findings.headline}**`] : []),
-    ...(findings && findings.details.length > 0 ? [findings.details.join(" ")] : []),
+    `**${findings.headline}**`,
+    findings.details.join(" "),
     rows.map((cells) => `| ${cells.map(escapeCell).join(" | ")} |`).join("\n"),
     describeRun(reports),
   ]

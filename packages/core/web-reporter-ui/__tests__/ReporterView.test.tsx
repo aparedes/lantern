@@ -24,6 +24,10 @@ const getColumn = (label: string) => {
   return rows.map((row) => row.children[index].textContent);
 };
 
+/** What a report about a single result says of a metric, next to its name. */
+const getFigure = (label: string) =>
+  screen.getByRole("button", { name: label }).closest("dl")?.querySelector("dd")?.textContent;
+
 const pickIteration = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
 const getPickedIteration = () =>
   screen
@@ -94,11 +98,9 @@ describe("<ReporterView />", () => {
 
     render(<IterationsReporterView results={[failed]} />);
 
+    // There is nothing to add to the headline: its figures would not say anything about the app
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Failed test failed");
-    expect(
-      screen.getByText("The maximum number of retries has been exceeded for this test.")
-    ).toBeTruthy();
-    expect(getColumn("Average CPU")).toEqual(["–"]);
+    expect(screen.queryByRole("region", { name: "Results" })).toBeNull();
 
     // The charts are still there, for each of the 2 failed iterations
     expect(screen.getAllByRole("radio")).toHaveLength(3);
@@ -128,6 +130,85 @@ describe("<ReporterView />", () => {
     rerender(<IterationsReporterView results={results} />);
     const threeColors = [...twoColors, "var(--series-3)"];
     expect(getColors()).toEqual({ names: threeColors, lines: Array(4).fill(threeColors) });
+  });
+
+  describe("of a single result", () => {
+    const getHeadline = () => screen.queryByRole("heading", { level: 1 })?.textContent;
+
+    it("has its figures next to each other, rather than a table of one row", () => {
+      const { rerender } = render(<IterationsReporterView results={[before]} />);
+      expect(screen.queryByRole("table", { name: "Results" })).toBeNull();
+      const results = within(screen.getByRole("region", { name: "Results" }));
+      expect(results.getAllByRole("term").map((term) => term.textContent)).toEqual([
+        "Score",
+        "Thread lockedabove 90% CPU",
+        "Average CPU",
+        "Average FPS",
+        "Lowest FPS",
+        "Average RAM",
+        "Peak RAM",
+        "Test runtime",
+      ]);
+      expect(getFigure("Peak RAM")).toStartWith("454MB");
+
+      rerender(<IterationsReporterView results={[before, after]} />);
+      expect(screen.getByRole("table", { name: "Results" })).toBeTruthy();
+      expect(screen.queryAllByRole("term")).toEqual([]);
+    });
+
+    it("explains a figure right after it", () => {
+      render(<IterationsReporterView results={[before]} />);
+      for (const label of ["Score", "Average CPU", "Test runtime"]) {
+        const button = screen.getByRole("button", { name: label });
+        fireEvent.click(button);
+        expect(button.closest("dl")?.nextElementSibling).toBe(
+          screen.getByRole("region", { name: label })
+        );
+      }
+
+      fireEvent.click(screen.getByRole("button", { name: "Test runtime" }));
+      expect(screen.queryByRole("region", { name: "Test runtime" })).toBeNull();
+    });
+
+    it("shows the figures of the picked iteration", () => {
+      render(<IterationsReporterView results={[before]} />);
+      expect(getFigure("Average CPU")).toStartWith("58.6%");
+
+      pickIteration("1");
+      expect(getFigure("Average CPU")).toStartWith("41.4%");
+      expect(getTexts("score")).toEqual(["86"]);
+    });
+
+    it("says what its dots are, as long as it has any", () => {
+      const legend = "Each dot is one iteration, the line is their average.";
+      const { rerender } = render(<IterationsReporterView results={[before]} />);
+      expect(screen.getByText(legend)).toBeTruthy();
+
+      const single = { ...before, iterations: before.iterations.slice(0, 1) };
+      rerender(<IterationsReporterView results={[single]} />);
+      expect(screen.queryByText(legend)).toBeNull();
+    });
+
+    it("is named once: above the headline, unless that one does", () => {
+      const { rerender } = render(<IterationsReporterView results={[before]} />);
+      expect(getTexts("result-name")).toEqual([before.name]);
+      expect(getHeadline()).toContain("locked for");
+
+      rerender(<IterationsReporterView results={[{ ...before, status: "FAILURE" }]} />);
+      expect(getTexts("result-name")).toEqual([]);
+      expect(getHeadline()).toBe(`${before.name} failed`);
+
+      rerender(<IterationsReporterView results={[{ ...before, iterations: [] }]} />);
+      expect(getTexts("result-name")).toEqual([before.name]);
+      expect(getHeadline()).toBe("Nothing was measured");
+      expect(screen.queryByRole("region", { name: "Results" })).toBeNull();
+
+      // Several ones are named by the table, and a live one by the dashboard
+      rerender(<IterationsReporterView results={[before, after]} />);
+      expect(getTexts("result-name")).toEqual([before.name, after.name]);
+      rerender(<IterationsReporterView results={[before]} isLive />);
+      expect(getTexts("result-name")).toEqual([]);
+    });
   });
 
   describe("what was measured", () => {
@@ -226,6 +307,10 @@ describe("<ReporterView />", () => {
       );
 
       expect(getColumn("Average CPU")).toEqual(["–", "–", "58.6%", "30.8%−47% better"]);
+      expect(getColumn("Score").slice(0, 2)).toEqual([
+        "–",
+        "FailedThe maximum number of retries has been exceeded for this test.",
+      ]);
       expect(getColumn("Result")).toEqual([
         "Not started",
         "Failed",
@@ -318,31 +403,27 @@ describe("<ReporterView />", () => {
           .map((row) => [...row.children].map((cell) => cell.textContent));
       };
 
-      render(
-        <IterationsReporterView
-          results={[
-            buildResult(
-              "a",
-              [10, 20].map((usage) =>
-                buildIteration([
-                  { threads: { ui: usage, js: 95 } },
-                  { threads: { ui: 95, js: 95 } },
-                ])
-              )
-            ),
-          ]}
-        />
+      const result = buildResult(
+        "a",
+        [10, 20].map((usage) =>
+          buildIteration([{ threads: { ui: usage, js: 95 } }, { threads: { ui: 95, js: 95 } }])
+        )
       );
+      const { rerender } = render(<IterationsReporterView results={[result]} />);
 
+      // There is no other result to tell this one from by its name
       expect(openDetails("Average CPU")).toEqual([
-        ["a", "147.5 to 152.5", "147.5 to 152.5", "1.7%"],
+        ["2 iterations", "147.5 to 152.5", "147.5 to 152.5", "1.7%"],
       ]);
       // Down to the threads, in seconds like the average
       expect(openDetails("Thread locked")).toEqual([
-        ["a", "1.5 to 1.5", "1.5 to 1.5", "0%"],
+        ["2 iterations", "1.5 to 1.5", "1.5 to 1.5", "0%"],
         ["js", "1.0 to 1.0", "1.0 to 1.0", "0%"],
         ["ui", "0.5 to 0.5", "0.5 to 0.5", "0%"],
       ]);
+
+      rerender(<IterationsReporterView results={[result, { ...result, name: "b" }]} />);
+      expect(openDetails("Average CPU").map(([name]) => name)).toEqual(["a", "b"]);
     });
 
     it("explain only the kind of score that is there", () => {
@@ -391,7 +472,7 @@ describe("<ReporterView />", () => {
 
       pointAt(cpuDots, 0.1, "click");
       expect(getPickedIteration()).toBe("2");
-      expect(getColumn("Average CPU")[0]).toStartWith("10.0%");
+      expect(getFigure("Average CPU")).toStartWith("10.0%");
     });
 
     it("are in sight once they are picked, even from the rest of the page", () => {
@@ -697,7 +778,7 @@ describe("<ReporterView />", () => {
       render(<IterationsReporterView results={[buildResult("Uneven", iterations)]} />);
 
       // UI thread: 25% then 10%. The averaged run would give 25% for both iterations
-      expect(getColumn("Average CPU")).toEqual(["22.5%"]);
+      expect(getFigure("Average CPU")).toStartWith("22.5%");
       expect(screen.getByRole("row", { name: /^UI Thread/ }).textContent).toStartWith(
         "UI Thread17.5"
       );

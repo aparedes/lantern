@@ -1,4 +1,5 @@
 import { Report, sanitizeProcessName } from "@lantern/reporter";
+import { BreakableText } from "../../components/BreakableText";
 import { ResultMark } from "../../components/ResultMark";
 import { getSeriesColor } from "../../theme/colors";
 import { formatMetricNumber, MetricDefinition } from "./metrics";
@@ -23,8 +24,12 @@ export const IterationStats = ({
     `${formatMetricNumber(inUnit, from)} to ${formatMetricNumber(inUnit, to)}`;
 
   const rows = reports.flatMap((report, i) => {
-    const stats = report.getIterationCount() > 1 ? report.getStats()[metric.id] : undefined;
+    const iterationCount = report.getIterationCount();
+    const stats = iterationCount > 1 ? report.getStats()[metric.id] : undefined;
     if (!stats) return [];
+    // There is nothing to tell the only result from
+    const isAlone = reports.length === 1;
+    const resultName = isAlone ? `${iterationCount} iterations` : report.name;
 
     const threads = Object.entries(
       metric.id === "highCpu" ? report.getStats().highCpu.threads : {}
@@ -35,14 +40,16 @@ export const IterationStats = ({
     return [
       {
         key: `${i}`,
-        name: onlyThread ? `${report.name} (${onlyThread.name})` : report.name,
-        color: getSeriesColor(i),
+        name: onlyThread ? `${resultName} (${onlyThread.name})` : resultName,
+        color: isAlone ? undefined : getSeriesColor(i),
+        isThread: false,
         stats,
       },
       ...(onlyThread ? [] : threads).map(({ name, stats: threadStats }) => ({
         key: `${i}-${name}`,
         name,
         color: undefined,
+        isThread: true,
         stats: threadStats,
       })),
     ];
@@ -70,16 +77,18 @@ export const IterationStats = ({
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {rows.map(({ key, name, color, stats }) => (
+          {rows.map(({ key, name, color, isThread, stats }) => (
             <tr key={key} role="row" className={ROW_CLASS_NAME}>
               <th
                 scope="row"
                 role="rowheader"
-                className={`${NAME_CLASS_NAME} ${color ? "" : "pl-4.5 text-dim"}`}
+                className={`${NAME_CLASS_NAME} ${isThread ? "pl-4.5 text-dim" : ""}`}
               >
                 <span className="flex items-baseline gap-2 wrap-anywhere">
                   {color ? <ResultMark color={color} /> : null}
-                  {name}
+                  <span>
+                    <BreakableText>{name}</BreakableText>
+                  </span>
                 </span>
               </th>
               <td role="cell" className={FIGURE_CLASS_NAME}>

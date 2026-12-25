@@ -200,9 +200,12 @@ describe("describeFindings", () => {
     });
   });
 
-  it("has nothing to say of a result that is not measured yet", () => {
+  it("says so when nothing was measured", () => {
     const notStarted = new Report(buildResult("Not started", []));
-    expect(describeFindings([notStarted])).toBeUndefined();
+    expect(describeFindings([notStarted])).toEqual({
+      headline: "Nothing was measured",
+      details: [],
+    });
 
     // It does not count as one of the compared ones either
     expect(describeFindings([notStarted, buildReport("App", smooth)])?.headline).toBe(

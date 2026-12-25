@@ -3,7 +3,9 @@ import { Measure, TestCaseResult } from "@lantern/types";
 import { getMeasuresDuration, Moment, Report as ReportModel } from "@lantern/reporter";
 import { BusiestThreads } from "./src/sections/BusiestThreads";
 import { Headline } from "./src/sections/Headline";
+import { hasFigures } from "./src/sections/Results/metrics";
 import { ResultsTable } from "./src/sections/Results/ResultsTable";
+import { SingleResult } from "./src/sections/Results/SingleResult";
 import { getAutoSelectedThreads, mapThreadNames } from "./src/sections/threads";
 import { getRun, Run, useCursor } from "./src/sections/Timeline/cursor";
 import { getTimelineDuration, Timeline } from "./src/sections/Timeline/Timeline";
@@ -81,7 +83,7 @@ const Report = ({ results: rawResults, showBrand, isLive = false }: Props) => {
   };
 
   return (
-    <div className="page">
+    <main className="page">
       <TopBar results={results} reports={reports} showBrand={showBrand} />
       {isLive ? null : <Headline reports={reports} />}
       <Toolbar
@@ -90,12 +92,23 @@ const Report = ({ results: rawResults, showBrand, isLive = false }: Props) => {
         selectedIteration={selectedIteration}
         onSelectIteration={setSelectedIteration}
       />
-      <ResultsTable
-        reports={reports}
-        selectedReports={selectedReports}
-        selectedIteration={selectedIteration}
-        onSelectIteration={setSelectedIteration}
-      />
+      {reports.length > 1 ? (
+        <ResultsTable
+          reports={reports}
+          selectedReports={selectedReports}
+          selectedIteration={selectedIteration}
+          onSelectIteration={setSelectedIteration}
+        />
+      ) : null}
+      {/* Without figures, the headline has said it all */}
+      {reports.length === 1 && hasFigures(reports[0]) ? (
+        <SingleResult
+          report={reports[0]}
+          selectedReport={selectedReports[0]}
+          selectedIteration={selectedIteration}
+          onSelectIteration={setSelectedIteration}
+        />
+      ) : null}
       {reports.some((report) => report.hasMeasures()) ? (
         <>
           <Timeline
@@ -137,7 +150,7 @@ const Report = ({ results: rawResults, showBrand, isLive = false }: Props) => {
           />
         </>
       ) : null}
-    </div>
+    </main>
   );
 };
 

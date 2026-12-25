@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Report } from "@lantern/reporter";
+import { BreakableText } from "../components/BreakableText";
 import { ResultMark } from "../components/ResultMark";
 import { getSeriesColor } from "../theme/colors";
 
@@ -69,7 +70,9 @@ export const Toolbar = ({
           ? reports.map(({ name }, i) => (
               <li key={i} className="flex items-baseline gap-2 wrap-anywhere">
                 <ResultMark color={getSeriesColor(i)} />
-                {name}
+                <span>
+                  <BreakableText>{name}</BreakableText>
+                </span>
               </li>
             ))
           : null}

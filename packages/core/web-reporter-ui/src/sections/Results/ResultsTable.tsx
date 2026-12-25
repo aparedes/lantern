@@ -1,105 +1,24 @@
 import React, { useState } from "react";
 import { Report } from "@lantern/reporter";
+import { BreakableText } from "../../components/BreakableText";
 import { ResultMark } from "../../components/ResultMark";
 import { getSeriesColor } from "../../theme/colors";
 import { describeDevice, haveSameDevice } from "../describeRun";
-import { DotStrip } from "./DotStrip";
-import { formatChange } from "./formatChange";
-import { ColumnDetails } from "./ColumnDetails";
 import { describeScore } from "./describeScore";
 import { IterationStats } from "./IterationStats";
-import { formatMetric, formatMetricNumber, getShownMetrics, MetricDefinition } from "./metrics";
+import { MetricDetails } from "./MetricDetails";
+import { MetricFigure } from "./MetricFigure";
+import { MetricLabel } from "./MetricLabel";
+import { getShownMetrics, hasFigures } from "./metrics";
 import { ScoreCell } from "./ScoreCell";
 import { ShortIterationsNote } from "./ShortIterationsNote";
 
-const DETAILS_ID = "column-details";
 /** Next to the ids of the metrics. */
 const SCORE_ID = "score";
-
-const VERDICT_CLASS_NAMES = {
-  better: "text-better",
-  worse: "text-worse",
-  similar: "text-dim",
-  unclear: "text-dim",
-};
 
 /** The place of a cell, see `.results-cell` in `index.css`. */
 const placeAt = (result: number, column: number) =>
   ({ "--result": result, "--column": column }) as React.CSSProperties;
-
-/** The lowest and the highest value of all the iterations: the dots of a metric share a scale. */
-const getDomain = (reports: Report[], { id }: MetricDefinition): [number, number] => {
-  const values = reports.flatMap(
-    (report) => report.getMetric(id)?.iterations.map(({ value }) => value) ?? []
-  );
-
-  return [Math.min(...values), Math.max(...values)];
-};
-
-/** The name of a column, that opens what there is to know about it. */
-const ColumnButton = ({
-  label,
-  isOpen,
-  onToggle,
-}: {
-  label: string;
-  isOpen: boolean;
-  onToggle: () => void;
-}) => (
-  <button
-    type="button"
-    aria-expanded={isOpen}
-    aria-controls={isOpen ? DETAILS_ID : undefined}
-    onClick={onToggle}
-    className="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink"
-  >
-    {label}
-  </button>
-);
-
-const MetricCell = ({
-  metric,
-  report,
-  selectedReport,
-  baselineReport,
-  children,
-}: {
-  metric: MetricDefinition;
-  report: Report;
-  selectedReport: Report;
-  baselineReport?: Report;
-  children: React.ReactNode;
-}) => {
-  const value =
-    report.status === "FAILURE" ? undefined : selectedReport.getMetric(metric.id)?.average;
-  if (value === undefined) return <span className="text-dim">–</span>;
-
-  const change =
-    baselineReport && baselineReport !== selectedReport
-      ? selectedReport.compareWith(baselineReport, metric.id)
-      : undefined;
-
-  return (
-    <>
-      <div className="results-value">
-        <span className="text-[1.1875rem] font-semibold tabular-nums tracking-tight whitespace-nowrap">
-          {formatMetricNumber(metric, value)}
-          {metric.unit ? (
-            <small className="ml-0.5 text-[13px] font-normal tracking-normal text-dim">
-              {metric.unit}
-            </small>
-          ) : null}
-        </span>
-        {change ? (
-          <span className={`text-[13px] whitespace-nowrap ${VERDICT_CLASS_NAMES[change.verdict]}`}>
-            {formatChange(change)}
-          </span>
-        ) : null}
-      </div>
-      {children}
-    </>
-  );
-};
 
 /** The compared results next to each other: their scores, and every metric behind them. */
 export const ResultsTable = ({
@@ -124,9 +43,7 @@ export const ResultsTable = ({
   const scoreExplanation = describeScore(reports);
 
   // Failed, or not measured yet: there are no figures, so there is nothing to compare
-  const reportsWithFigures = selectedReports.filter(
-    (report) => report.status !== "FAILURE" && report.hasMeasures()
-  );
+  const reportsWithFigures = selectedReports.filter(hasFigures);
   const baselineReport = reportsWithFigures.length > 1 ? reportsWithFigures[0] : undefined;
   const showDevice = !haveSameDevice(reports);
   const hasSeveralIterations = reports.some((report) => report.getIterationCount() > 1);
@@ -161,7 +78,7 @@ export const ResultsTable = ({
                 style={placeAt(1, 2)}
               >
                 {scoreExplanation ? (
-                  <ColumnButton
+                  <MetricLabel
                     label="Score"
                     isOpen={openColumnId === SCORE_ID}
                     onToggle={() => toggleColumn(SCORE_ID)}
@@ -177,12 +94,12 @@ export const ResultsTable = ({
                   className="results-cell results-cell-head text-dim"
                   style={placeAt(1, i + 3)}
                 >
-                  <ColumnButton
+                  <MetricLabel
                     label={label}
+                    hint={hint}
                     isOpen={id === openColumnId}
                     onToggle={() => toggleColumn(id)}
                   />
-                  {hint ? <div className="text-xs">{hint}</div> : null}
                 </div>
               ))}
             </div>
@@ -203,7 +120,7 @@ export const ResultsTable = ({
                       <ResultMark color={color} />
                       <div className="min-w-0">
                         <div data-testid="result-name" className="font-semibold wrap-anywhere">
-                          {report.name}
+                          <BreakableText>{report.name}</BreakableText>
                         </div>
                         <div className="text-dim text-[13px]">
                           {baselineReport && selectedReport === baselineReport ? (
@@ -218,58 +135,41 @@ export const ResultsTable = ({
                   <div role="cell" className="results-cell" style={placeAt(r + 2, 2)}>
                     <ScoreCell report={selectedReport} color={color} />
                   </div>
-                  {metrics.map((metric, i) => {
-                    const values = report.getMetric(metric.id);
-
-                    return (
-                      <div
-                        key={metric.id}
-                        role="cell"
-                        className="results-cell"
-                        style={placeAt(r + 2, i + 3)}
-                      >
-                        <MetricCell
-                          metric={metric}
-                          report={report}
-                          selectedReport={selectedReport}
-                          baselineReport={baselineReport}
-                        >
-                          {values && values.iterations.length > 1 ? (
-                            <DotStrip
-                              metric={values}
-                              domain={getDomain(reports, metric)}
-                              color={color}
-                              selectedIteration={selectedIteration}
-                              onSelectIteration={onSelectIteration}
-                              format={(value) => formatMetric(metric, value)}
-                            />
-                          ) : null}
-                        </MetricCell>
-                      </div>
-                    );
-                  })}
+                  {metrics.map((metric, i) => (
+                    <div
+                      key={metric.id}
+                      role="cell"
+                      className="results-cell"
+                      style={placeAt(r + 2, i + 3)}
+                    >
+                      <MetricFigure
+                        metric={metric}
+                        report={report}
+                        selectedReport={selectedReport}
+                        baselineReport={baselineReport}
+                        reports={reports}
+                        color={color}
+                        selectedIteration={selectedIteration}
+                        onSelectIteration={onSelectIteration}
+                      />
+                    </div>
+                  ))}
                 </div>
               );
             })}
           </div>
 
           {openColumnId === SCORE_ID ? (
-            <ColumnDetails
-              id={DETAILS_ID}
-              column={2}
-              title="Score"
-              explanation={scoreExplanation}
-            />
+            <MetricDetails title="Score" explanation={scoreExplanation} column={2} />
           ) : null}
           {openMetric ? (
-            <ColumnDetails
-              id={DETAILS_ID}
-              column={openMetricIndex + 3}
+            <MetricDetails
               title={openMetric.label}
               explanation={openMetric.explanation(refreshRate)}
+              column={openMetricIndex + 3}
             >
               <IterationStats metric={openMetric} reports={reports} />
-            </ColumnDetails>
+            </MetricDetails>
           ) : null}
         </div>
       </div>

@@ -2,7 +2,7 @@ import { Metric, MetricChange, Report, sanitizeProcessName } from "@lantern/repo
 import { getLockedThreads, getLostPoints, ScorePart } from "./describeLostPoints";
 import { haveSameDevice } from "./describeRun";
 import { formatPercentage } from "./Results/formatChange";
-import { formatMetric, METRICS } from "./Results/metrics";
+import { formatMetric, hasFigures, METRICS } from "./Results/metrics";
 
 /** What a report comes down to: the finding that matters most, then the others. */
 export interface Findings {
@@ -260,9 +260,9 @@ const rankReports = (reports: Report[]): Findings => {
 };
 
 /** The findings of the whole results, not of one of their iterations. */
-export const describeFindings = (reports: Report[]): Findings | undefined => {
+export const describeFindings = (reports: Report[]): Findings => {
   const failed = reports.filter((report) => report.status === "FAILURE");
-  const measured = reports.filter((report) => report.status !== "FAILURE" && report.hasMeasures());
+  const measured = reports.filter(hasFigures);
 
   if (failed.length > 0) {
     return {
@@ -270,7 +270,7 @@ export const describeFindings = (reports: Report[]): Findings | undefined => {
       details: ["The test was retried as many times as allowed, and never went through."],
     };
   }
-  if (measured.length === 0) return undefined;
+  if (measured.length === 0) return { headline: "Nothing was measured", details: [] };
   if (measured.length === 1) return describeSingleReport(measured[0]);
 
   const findings =

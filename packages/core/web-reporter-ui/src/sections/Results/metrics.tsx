@@ -108,3 +108,6 @@ export const formatMetric = (metric: MetricDefinition, value: number) => {
 
   return `${formatMetricNumber(metric, value)}${unit ? `${separator}${unit}` : ""}`;
 };
+
+/** What a failed test measured says nothing about the app: its charts are there, not its figures. */
+export const hasFigures = (report: Report) => report.status !== "FAILURE" && report.hasMeasures();

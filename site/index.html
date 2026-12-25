@@ -15,16 +15,15 @@
       property="og:description"
       content="Measure the CPU, RAM and FPS of any Android or iOS app from the outside. No code changes, production builds welcome."
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AE%3C/text%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="nav">
       <div class="wrap nav-inner">
-        <a class="brand" href="./"><span aria-hidden="true">🏮</span> Lantern</a>
+        <a class="brand" href="./"
+          ><img src="images/icon.svg" alt="" width="26" height="26" />Lantern</a
+        >
         <nav aria-label="Primary">
           <a href="#commands">Commands</a>
           <a href="#install">Install</a>
@@ -52,8 +51,12 @@
             </div>
           </div>
 
-          <div class="terminal" role="img" aria-label="Example Lantern commands in a terminal">
-            <div class="terminal-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div
+            class="window terminal"
+            role="img"
+            aria-label="Example Lantern commands in a terminal"
+          >
+            <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
             <pre><code><span class="c"># live dashboard while you use the app</span>
 <span class="p">$</span> lantern measure --platform ios
 
@@ -64,6 +67,51 @@
 <span class="c"># shareable HTML report</span>
 <span class="p">$</span> lantern report results.json -o report</code></pre>
           </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap showcase">
+          <div>
+            <h2>See what changed between two versions</h2>
+            <p>
+              <code>lantern report</code> sums up the difference in a sentence, lists every metric
+              with all its iterations, and shows when the app was struggling. A change too small to
+              matter is called “similar”, and one that could be chance “unclear”.
+            </p>
+          </div>
+          <figure>
+            <div class="window">
+              <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <picture>
+                <source
+                  media="(max-width: 56rem) and (prefers-color-scheme: light)"
+                  srcset="images/report-narrow-light.webp"
+                  width="860"
+                  height="1720"
+                />
+                <source
+                  media="(max-width: 56rem)"
+                  srcset="images/report-narrow-dark.webp"
+                  width="860"
+                  height="1720"
+                />
+                <source
+                  media="(prefers-color-scheme: light)"
+                  srcset="images/report-wide-light.webp"
+                />
+                <img
+                  src="images/report-wide-dark.webp"
+                  width="2560"
+                  height="1760"
+                  alt="A Lantern report on two versions of an app. Its headline: Version 2 locks the RN JS Thread for 2.1 s, down from 6.5 s. A table gives both scores, 70 and 90, and the metrics with a dot for each iteration."
+                />
+              </picture>
+            </div>
+            <figcaption class="note">
+              The same test on two versions of an app, ten iterations each.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -99,6 +147,49 @@
               </p>
             </li>
           </ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap showcase showcase-side">
+          <div>
+            <h2>Pick an app and watch it live</h2>
+            <p>
+              <code>lantern measure</code> opens in your browser and asks which app to follow. What
+              is open on the device comes first. Use the app as you normally would, and its frame
+              rate, CPU and memory appear as you go.
+            </p>
+          </div>
+          <figure>
+            <div class="window">
+              <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <picture>
+                <source
+                  media="(max-width: 56rem) and (prefers-color-scheme: light)"
+                  srcset="images/dashboard-narrow-light.webp"
+                  width="860"
+                  height="1280"
+                />
+                <source
+                  media="(max-width: 56rem)"
+                  srcset="images/dashboard-narrow-dark.webp"
+                  width="860"
+                  height="1280"
+                />
+                <source
+                  media="(prefers-color-scheme: light)"
+                  srcset="images/dashboard-wide-light.webp"
+                />
+                <img
+                  src="images/dashboard-wide-dark.webp"
+                  width="1360"
+                  height="1200"
+                  loading="lazy"
+                  alt="The Lantern dashboard asks: Which app do you want to measure? Below a search field are the apps that are open on the iPhone, then the installed ones. Next to the selected app is a button that starts measuring it."
+                />
+              </picture>
+            </div>
+          </figure>
         </div>
       </section>
 

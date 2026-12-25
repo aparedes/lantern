@@ -7,7 +7,8 @@ import {
   getAveragedIterations,
   getReportedIterations,
 } from "./averageIterations";
-import { getScore } from "./getScore";
+import { compareMetric, MetricChange } from "./comparison";
+import { getScoreDetails, LostPoints } from "./getScore";
 import { getAverageCpuUsagePerProcess, getCpuStats, getThreadsStats } from "./cpu";
 import { getFpsStats, getLowestFpsStats } from "./fps";
 import { getAverageTotalHighCPUUsage, getHighCpuStats } from "./highCpu";
@@ -15,6 +16,7 @@ import { IterationSummary, summarizeIteration } from "./iterationSummary";
 import { getRamPeakStats, getRamStats } from "./ram";
 import { getRuntimeStats } from "./runtime";
 import { findShortIterations } from "./shortIterations";
+import { definedValues } from "../utils/definedValues";
 
 interface ReportMetrics {
   runtime: number;
@@ -41,6 +43,25 @@ export interface ReportStats {
   threads: ReturnType<typeof getThreadsStats>;
 }
 
+type ComparedMetric = Exclude<keyof ReportStats, "threads">;
+
+/** Where to find each metric in the average of a result and in its iterations. */
+const COMPARED_METRICS: {
+  [metric in ComparedMetric]: {
+    average: Exclude<keyof ReportMetrics, "averageCpuUsagePerProcess">;
+    iteration: Exclude<keyof IterationSummary, "cpuUsagePerProcess" | "highCpuUsagePerProcess">;
+    isHigherBetter?: boolean;
+  };
+} = {
+  runtime: { average: "runtime", iteration: "time" },
+  fps: { average: "fps", iteration: "fps", isHigherBetter: true },
+  fpsMin: { average: "fpsMin", iteration: "fpsMin", isHigherBetter: true },
+  cpu: { average: "cpu", iteration: "cpuUsage" },
+  highCpu: { average: "totalHighCpuTime", iteration: "totalHighCpuUsage" },
+  ram: { average: "ram", iteration: "ram" },
+  ramPeak: { average: "ramPeak", iteration: "ramPeak" },
+};
+
 export class Report {
   /** The raw result, including failed iterations. */
   private result: TestCaseResult;
@@ -50,7 +71,7 @@ export class Report {
   private iterationSummaries: IterationSummary[];
   private averagedResult: AveragedTestCaseResult;
   private averageMetrics: ReportMetrics;
-  private cachedScore: number | undefined;
+  private cachedScoreDetails: ReturnType<typeof getScoreDetails> | undefined;
   private cachedStats: ReportStats | undefined;
 
   constructor(
@@ -105,11 +126,24 @@ export class Report {
     return this.result.status;
   }
 
+  /** Our own score, whether or not it is the one shown. */
+  private getStandardScore() {
+    this.cachedScoreDetails ??= getScoreDetails(this.averagedResult);
+    return this.cachedScoreDetails;
+  }
+
   public get score() {
     const customScore = this.isSingleIteration ? undefined : this.result.score;
 
-    this.cachedScore ??= customScore ?? getScore(this.averagedResult);
-    return this.cachedScore;
+    return customScore ?? this.getStandardScore().score;
+  }
+
+  /**
+   * Where the points missing from `score` went. Undefined without any measure, and for a "custom"
+   * score, see `getScoreType`: only the test knows how it came to that one.
+   */
+  public getLostPoints(): LostPoints | undefined {
+    return this.getScoreType() === "custom" ? undefined : this.getStandardScore().lostPoints;
   }
 
   /**
@@ -173,6 +207,25 @@ export class Report {
       threads: getThreadsStats(this.iterationSummaries),
     };
     return this.cachedStats;
+  }
+
+  /**
+   * What became of `metric` since the baseline. Undefined when either report lacks the metric. The
+   * averages compared are the rounded ones the report shows, the iterations tell chance apart.
+   */
+  public compareWith(baseline: Report, metric: ComparedMetric): MetricChange | undefined {
+    const { average: averageKey, iteration, isHigherBetter } = COMPARED_METRICS[metric];
+    const [before, after] = [baseline, this].map((report) => ({
+      average: report.averageMetrics[averageKey],
+      values: definedValues(report.iterationSummaries.map((summary) => summary[iteration])),
+    }));
+    if (before.average === undefined || after.average === undefined) return undefined;
+
+    return compareMetric({
+      baseline: { average: before.average, values: before.values },
+      current: { average: after.average, values: after.values },
+      isHigherBetter,
+    });
   }
 
   /** The device the result was measured on, when the result file recorded it. */

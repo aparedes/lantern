@@ -26,8 +26,9 @@ export const Score: FunctionComponent<Props> = ({ size = 152, report }) => {
   const score = displayPlaceholder ? 100 : report.score;
   const scoreType = displayPlaceholder ? undefined : report.getScoreType();
 
-  // Makes sure the arc is displayed when the score is 100, otherwise gets treated like 0
-  const epsilon = 0.000001;
+  // Makes sure the arc is displayed when the score is 100, otherwise gets treated like 0. It has
+  // to be more than a rounding error to a browser: Chrome drew nothing with 0.000001
+  const epsilon = 0.01;
 
   // Path calculations inspired by https://stackoverflow.com/a/18473154/18205154
   const angleInRadians = ((Math.min(score, 100 - epsilon) * 3.6 - 90) * Math.PI) / 180.0;

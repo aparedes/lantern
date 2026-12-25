@@ -18,22 +18,17 @@ export const ReportSummaryCardInfoRow: FunctionComponent<Props> = ({
 }) => {
   const collapsibleHeader = useMemo(
     () => (
-      <div className="flex flex-row">
-        <div className="text-neutral-300">{title}</div>
-
-        <div className="grow" />
-
-        <div className="text-neutral-300 whitespace-pre">{value}</div>
+      <span className="flex flex-row items-baseline mr-2">
+        <span className="grow text-neutral-300">{title}</span>
+        <span className="text-neutral-300 whitespace-pre">{value}</span>
         {difference}
-
-        <div className="w-2" />
-      </div>
+      </span>
     ),
     [title, value, difference]
   );
   return (
     <div className="w-full border rounded-lg border-gray-800">
-      <Collapsible header={collapsibleHeader} className="px-6 py-4 ">
+      <Collapsible header={collapsibleHeader}>
         <div className="text-neutral-400 text-sm">{explanation}</div>
         {!!statistics && (
           <>

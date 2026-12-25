@@ -10,6 +10,5 @@ export {
   StopIcon,
   SvgIcon,
 } from "./src/components/icons/SvgIcon";
-export { getThemeColorPalette, setThemeAtRandom } from "./src/theme/colors";
 export { Chart } from "./src/components/Charts/Chart";
 export type { ApexOptions } from "apexcharts";

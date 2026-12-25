@@ -17,7 +17,10 @@ export const useIterationSelector = (iterationCount: number) => {
 };
 
 type IterationSelectorProps = {
+  /** How many iterations there are to go through, one at a time. */
   iterationCount: number;
+  /** How many of them the averages cover: "10", or "8 to 10" depending on the result. */
+  averagedIterationCount: string;
   iterationIndex: number;
   showAverage: boolean;
   setShowAverage: (showAverage: boolean) => void;
@@ -46,6 +49,7 @@ const Footer = ({ children }: { children: React.ReactNode }) => {
 
 export const IterationSelector = ({
   iterationCount,
+  averagedIterationCount,
   iterationIndex,
   showAverage,
   setShowAverage,
@@ -73,7 +77,7 @@ export const IterationSelector = ({
       )}
       <div className="text-[#8B8B8B] font-medium">
         {showAverage ? (
-          `Showing average of ${iterationCount} test iterations`
+          `Showing average of ${averagedIterationCount} test iterations`
         ) : (
           <span>
             Iteration <span style={{ fontWeight: "bold" }}>{iterationIndex + 1}</span>/

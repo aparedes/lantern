@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Measure, TestCaseResult } from "@lantern/types";
 import { CPUReport } from "./src/sections/CPUReport";
 import { ReportSummary } from "./src/sections/ReportSummary/ReportSummary.component";
+import { describeRun, formatIterationCount } from "./src/sections/describeRun";
 import { RAMReport } from "./src/sections/RAMReport";
 import { getMeasuresDuration, Report as ReportModel } from "@lantern/reporter";
 import { FPSReport } from "./src/sections/FPSReport";
@@ -17,9 +18,11 @@ import { mapThreadNames } from "./src/sections/threads";
 const Report = ({
   results: rawResults,
   additionalMenuOptions,
+  showBrand,
 }: {
   results: TestCaseResult[];
   additionalMenuOptions?: MenuOption[];
+  showBrand?: boolean;
 }) => {
   // Memoised on the raw input: `mapThreadNames` rebuilds every measure, so a fresh array each
   // render would defeat the `useMemo`s downstream of it.
@@ -44,6 +47,8 @@ const Report = ({
         <div className="flex flex-row w-full h-[calc(100%-50px)] overflow-y-hidden">
           <div className="overflow-auto w-full">
             <Header
+              description={describeRun(reports)}
+              showBrand={showBrand}
               menuOptions={[
                 {
                   label: "Save all as ZIP",
@@ -55,9 +60,8 @@ const Report = ({
                 ...(additionalMenuOptions ? additionalMenuOptions : []),
               ]}
             />
-            <div className="h-[10px]" />
             <ReportSummary reports={selectedReports} />
-            <div className="h-16" />
+            <div className="h-10" />
 
             {hasMeasures ? (
               <>
@@ -87,7 +91,11 @@ const Report = ({
         </div>
       </VideoEnabledContext.Provider>
 
-      <IterationSelector {...iterationSelector} iterationCount={minIterationCount} />
+      <IterationSelector
+        {...iterationSelector}
+        iterationCount={minIterationCount}
+        averagedIterationCount={formatIterationCount(reports)}
+      />
     </>
   );
 };
@@ -95,12 +103,15 @@ const Report = ({
 export const IterationsReporterView = ({
   results,
   additionalMenuOptions,
+  showBrand,
 }: {
   results: TestCaseResult[];
   additionalMenuOptions?: MenuOption[];
+  /** For a page that does not say where it comes from otherwise. */
+  showBrand?: boolean;
 }) => {
   return results.length > 0 ? (
-    <Report results={results} additionalMenuOptions={additionalMenuOptions} />
+    <Report results={results} additionalMenuOptions={additionalMenuOptions} showBrand={showBrand} />
   ) : null;
 };
 

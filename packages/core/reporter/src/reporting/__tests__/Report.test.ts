@@ -294,6 +294,48 @@ describe("Report", () => {
     expect(report.getAverageMetrics().totalHighCpuTime).toBe(1.5);
   });
 
+  describe("compareWith", () => {
+    const run = (cpu: number, fps: number | undefined, time: number) =>
+      iteration([measure({ UI: cpu }, { fps, ram: 200 })], time);
+    const baseline = new Report(
+      buildResult([run(50, 60, 1000), run(52, 59, 1100), run(54, 58, 1200)])
+    );
+
+    it("compares every metric over the iterations of both results", () => {
+      const report = new Report(
+        buildResult([run(95, 30, 1150), run(96, 29, 1050), run(97, 28, 900)])
+      );
+
+      expect(report.compareWith(baseline, "cpu")).toEqual({
+        verdict: "worse",
+        ratio: (96 - 52) / 52,
+      });
+      expect(report.compareWith(baseline, "fps")?.verdict).toBe("worse");
+      expect(report.compareWith(baseline, "fpsMin")?.verdict).toBe("worse");
+      // None in the baseline: there is no ratio to it
+      expect(report.compareWith(baseline, "highCpu")).toEqual({
+        verdict: "worse",
+        ratio: undefined,
+      });
+      // 6% shorter on average, well within the spread of the iterations
+      expect(report.compareWith(baseline, "runtime")?.verdict).toBe("unclear");
+      expect(report.compareWith(baseline, "ram")).toEqual({ verdict: "similar", ratio: 0 });
+      expect(report.compareWith(baseline, "ramPeak")).toEqual({ verdict: "similar", ratio: 0 });
+
+      expect(baseline.compareWith(report, "cpu")?.verdict).toBe("better");
+      expect(baseline.compareWith(report, "fps")?.verdict).toBe("better");
+      expect(baseline.compareWith(report, "highCpu")).toEqual({ verdict: "better", ratio: -1 });
+    });
+
+    it("has nothing to say about a metric that either result lacks", () => {
+      const withoutFps = new Report(buildResult([run(50, undefined, 1000)]));
+
+      expect(withoutFps.compareWith(baseline, "fps")).toBeUndefined();
+      expect(baseline.compareWith(withoutFps, "fpsMin")).toBeUndefined();
+      expect(withoutFps.compareWith(baseline, "cpu")).toBeDefined();
+    });
+  });
+
   describe("custom score", () => {
     const iterations = [SUCCESSFUL_ITERATION_1, SUCCESSFUL_ITERATION_2];
     const withoutCustomScore = new Report(buildResult(iterations));
@@ -330,6 +372,19 @@ describe("Report", () => {
 
       expect(report.score).toBe(withoutCustomScore.score);
       expect(report.getScoreType()).toBeUndefined();
+    });
+
+    it("only accounts for the points missing from our own score", () => {
+      const report = new Report({ ...buildResult(iterations), score: 12 });
+      const sum = (lostPoints = {}) =>
+        Object.values<number>(lostPoints).reduce((total, points) => total + points, 0);
+
+      expect(report.getLostPoints()).toBeUndefined();
+
+      const iterationReport = report.selectIteration(0);
+      expect(iterationReport.score).toBeLessThan(100);
+      expect(sum(iterationReport.getLostPoints())).toBe(100 - iterationReport.score);
+      expect(sum(withoutCustomScore.getLostPoints())).toBe(100 - withoutCustomScore.score);
     });
   });
 });

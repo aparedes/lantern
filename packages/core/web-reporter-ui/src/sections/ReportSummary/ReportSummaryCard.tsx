@@ -1,48 +1,51 @@
 import { FunctionComponent } from "react";
 import { Report, canComputeHighCpuUsage } from "@lantern/reporter";
+import { describeDevice } from "../describeRun";
 import { ReportSummaryCardInfoRow } from "./ReportSummaryCardInfoRow";
 import { Score } from "../../components/Score";
 import { Explanations } from "./Explanations";
-import { Difference, isDifferencePositive } from "./Difference";
+import { Difference } from "./Difference";
+import { LostPoints } from "./LostPoints";
+import { ReportName } from "./ReportName";
 import { ShortIterationsNote } from "./ShortIterationsNote";
 import { SummaryStats } from "./SummaryStats";
 import { ThreadStats } from "./ThreadStats";
 
-const PLATFORM_LABELS = { android: "Android", ios: "iOS" } as const;
+const formatHighCpuTime = (seconds: number) => (seconds > 0 ? `${seconds} s` : "None ✅");
 
 type Props = {
   report: Report;
+  color: string;
+  /** For results that do not all come from the same device: the header says it otherwise. */
+  showDevice: boolean;
+  /** What the report is compared with: itself for the baseline, undefined without a comparison. */
   baselineReport?: Report;
 };
 
-export const ReportSummaryCard: FunctionComponent<Props> = ({ report, baselineReport }) => {
+export const ReportSummaryCard: FunctionComponent<Props> = ({
+  report,
+  color,
+  showDevice,
+  baselineReport,
+}) => {
   const displayPlaceholder = !report.hasMeasures();
   const metrics = report.getAverageMetrics();
-  const baselineMetrics = baselineReport?.getAverageMetrics();
+  const isBaseline = report === baselineReport;
+  const difference = (metric: Parameters<Report["compareWith"]>[1]) =>
+    baselineReport && !isBaseline && !displayPlaceholder ? (
+      <Difference change={report.compareWith(baselineReport, metric)} />
+    ) : null;
 
   const shouldDisplayStats = report.getIterationCount() > 1;
   const reportStats = shouldDisplayStats ? report.getStats() : undefined;
 
   const averagedTestCaseResult = report.getAveragedResult();
 
-  const specs = report.getSpecs();
-  const deviceLine = specs
-    ? [
-        specs.platform ? PLATFORM_LABELS[specs.platform] : undefined,
-        specs.deviceName,
-        `${specs.refreshRate} Hz`,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : undefined;
+  const deviceLine = showDevice ? describeDevice(report.getSpecs()) : undefined;
 
   return (
-    <div className="flex flex-col items-center py-6 px-10 bg-dark-charcoal border border-gray-800 rounded-lg w-[500px] shrink-0">
-      <div className="flex flex-row items-center gap-2">
-        {/* With the line clamp for some reason, we need min-w as well when the name is big */}
-        <div className="bg-theme-color rounded-full min-w-[12px] w-[12px] min-h-[12px]" />
-        <div className="text-neutral-300 text-center line-clamp-1">{report.name}</div>
-      </div>
+    <div className="flex flex-col items-center p-6 bg-dark-charcoal border border-gray-800 rounded-lg w-[500px] shrink-0">
+      <ReportName name={report.name} color={color} isBaseline={isBaseline} />
 
       {deviceLine ? (
         <div className="text-neutral-400 text-sm mt-1" data-testid="device-specs">
@@ -57,31 +60,26 @@ export const ReportSummaryCard: FunctionComponent<Props> = ({ report, baselineRe
 
       <Score report={report} />
 
-      <div className="h-8" />
+      <div className="h-3" />
+      <LostPoints report={report} />
+      <div className="h-5" />
 
-      <ReportSummaryCardInfoRow
-        title="Average Test Runtime"
-        value={displayPlaceholder ? "-" : `${metrics.runtime} ms`}
-        difference={<Difference value={metrics.runtime} baseline={baselineMetrics?.runtime} />}
-        explanation={<Explanations.AverageTestRuntimeExplanation />}
-        statistics={
-          reportStats ? <SummaryStats stats={reportStats.runtime} unit="ms" /> : undefined
-        }
-      />
+      <div className="flex flex-col gap-2 w-full">
+        <ReportSummaryCardInfoRow
+          title="Average Test Runtime"
+          value={displayPlaceholder ? "-" : `${metrics.runtime} ms`}
+          difference={difference("runtime")}
+          explanation={<Explanations.AverageTestRuntimeExplanation />}
+          statistics={
+            reportStats ? <SummaryStats stats={reportStats.runtime} unit="ms" /> : undefined
+          }
+        />
 
-      {metrics.fps !== undefined || displayPlaceholder ? (
-        <>
-          <div className="h-2" />
+        {metrics.fps !== undefined || displayPlaceholder ? (
           <ReportSummaryCardInfoRow
             title="Average FPS"
             value={displayPlaceholder ? "-" : `${metrics.fps} FPS`}
-            difference={
-              <Difference
-                value={metrics.fps}
-                baseline={baselineMetrics?.fps}
-                hasValueImproved={isDifferencePositive}
-              />
-            }
+            difference={difference("fps")}
             explanation={
               <Explanations.AverageFPSExplanation refreshRate={report.getRefreshRate()} />
             }
@@ -89,108 +87,78 @@ export const ReportSummaryCard: FunctionComponent<Props> = ({ report, baselineRe
               reportStats?.fps ? <SummaryStats stats={reportStats.fps} unit="FPS" /> : undefined
             }
           />
-          {metrics.fpsMin !== undefined ? (
-            <>
-              <div className="h-2" />
-              <ReportSummaryCardInfoRow
-                title="Lowest FPS"
-                value={`${metrics.fpsMin} FPS`}
-                difference={
-                  <Difference
-                    value={metrics.fpsMin}
-                    baseline={baselineMetrics?.fpsMin}
-                    hasValueImproved={isDifferencePositive}
-                  />
-                }
-                explanation={<Explanations.LowestFPSExplanation />}
-                statistics={
-                  reportStats?.fpsMin ? (
-                    <SummaryStats stats={reportStats.fpsMin} unit="FPS" />
-                  ) : undefined
-                }
-              />
-            </>
-          ) : null}
-        </>
-      ) : null}
+        ) : null}
 
-      <div className="h-2" />
-      <ReportSummaryCardInfoRow
-        title="Average CPU usage"
-        value={displayPlaceholder ? "-" : `${metrics.cpu} %`}
-        difference={<Difference value={metrics.cpu} baseline={baselineMetrics?.cpu} />}
-        statistics={reportStats ? <SummaryStats stats={reportStats.cpu} unit="%" /> : undefined}
-        explanation={<Explanations.AverageCPUUsageExplanation />}
-      />
+        {metrics.fpsMin !== undefined ? (
+          <ReportSummaryCardInfoRow
+            title="Lowest FPS"
+            value={`${metrics.fpsMin} FPS`}
+            difference={difference("fpsMin")}
+            explanation={<Explanations.LowestFPSExplanation />}
+            statistics={
+              reportStats?.fpsMin ? (
+                <SummaryStats stats={reportStats.fpsMin} unit="FPS" />
+              ) : undefined
+            }
+          />
+        ) : null}
 
-      <div className="h-2" />
-      {canComputeHighCpuUsage(averagedTestCaseResult) && (
         <ReportSummaryCardInfoRow
-          title="High CPU Usage"
-          value={
-            displayPlaceholder ? (
-              "-"
-            ) : (
-              <div style={metrics.totalHighCpuTime > 0 ? { color: "red" } : {}}>
-                {metrics.totalHighCpuTime > 0 ? `${metrics.totalHighCpuTime} s` : "None ✅"}
-              </div>
-            )
-          }
-          difference={
-            <Difference
-              value={metrics.totalHighCpuTime}
-              baseline={baselineMetrics?.totalHighCpuTime}
-            />
-          }
-          explanation={
-            <Explanations.HighCPUUsageExplanation
-              refreshRate={report.getRefreshRate()}
-              result={averagedTestCaseResult}
-            />
-          }
-          statistics={
-            reportStats ? (
-              <>
-                <SummaryStats stats={reportStats.highCpu} unit="ms" />{" "}
-                <ThreadStats stats={reportStats.highCpu.threads} />
-              </>
-            ) : undefined
-          }
+          title="Average CPU usage"
+          value={displayPlaceholder ? "-" : `${metrics.cpu} %`}
+          difference={difference("cpu")}
+          statistics={reportStats ? <SummaryStats stats={reportStats.cpu} unit="%" /> : undefined}
+          explanation={<Explanations.AverageCPUUsageExplanation />}
         />
-      )}
 
-      {metrics.ram !== undefined || displayPlaceholder ? (
-        <>
-          <div className="h-2" />
+        {canComputeHighCpuUsage(averagedTestCaseResult) ? (
+          <ReportSummaryCardInfoRow
+            title="High CPU Usage"
+            value={displayPlaceholder ? "-" : formatHighCpuTime(metrics.totalHighCpuTime)}
+            difference={difference("highCpu")}
+            explanation={
+              <Explanations.HighCPUUsageExplanation
+                refreshRate={report.getRefreshRate()}
+                result={averagedTestCaseResult}
+              />
+            }
+            statistics={
+              reportStats ? (
+                <>
+                  <SummaryStats stats={reportStats.highCpu} unit="ms" />{" "}
+                  <ThreadStats stats={reportStats.highCpu.threads} />
+                </>
+              ) : undefined
+            }
+          />
+        ) : null}
+
+        {metrics.ram !== undefined || displayPlaceholder ? (
           <ReportSummaryCardInfoRow
             title="Average RAM usage"
             value={displayPlaceholder ? "-" : `${metrics.ram} MB`}
-            difference={<Difference value={metrics.ram} baseline={baselineMetrics?.ram} />}
+            difference={difference("ram")}
             explanation={<Explanations.AverageRAMUsageExplanation />}
             statistics={
               reportStats?.ram ? <SummaryStats stats={reportStats.ram} unit="MB" /> : undefined
             }
           />
-          {metrics.ramPeak !== undefined ? (
-            <>
-              <div className="h-2" />
-              <ReportSummaryCardInfoRow
-                title="Peak RAM usage"
-                value={`${metrics.ramPeak} MB`}
-                difference={
-                  <Difference value={metrics.ramPeak} baseline={baselineMetrics?.ramPeak} />
-                }
-                explanation={<Explanations.PeakRAMUsageExplanation />}
-                statistics={
-                  reportStats?.ramPeak ? (
-                    <SummaryStats stats={reportStats.ramPeak} unit="MB" />
-                  ) : undefined
-                }
-              />
-            </>
-          ) : null}
-        </>
-      ) : null}
+        ) : null}
+
+        {metrics.ramPeak !== undefined ? (
+          <ReportSummaryCardInfoRow
+            title="Peak RAM usage"
+            value={`${metrics.ramPeak} MB`}
+            difference={difference("ramPeak")}
+            explanation={<Explanations.PeakRAMUsageExplanation />}
+            statistics={
+              reportStats?.ramPeak ? (
+                <SummaryStats stats={reportStats.ramPeak} unit="MB" />
+              ) : undefined
+            }
+          />
+        ) : null}
+      </div>
     </div>
   );
 };

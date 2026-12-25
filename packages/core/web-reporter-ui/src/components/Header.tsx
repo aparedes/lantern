@@ -1,4 +1,5 @@
 import React, { FunctionComponent, useEffect, useRef } from "react";
+import { LanternIcon } from "./icons/LanternIcon";
 import { MoreVertIcon } from "./icons/SvgIcon";
 
 export type MenuOption = {
@@ -8,10 +9,31 @@ export type MenuOption = {
 };
 
 type HeaderProps = {
+  /** What was measured, in one line. */
+  description: string;
+  /** For a page that does not say where it comes from otherwise. */
+  showBrand?: boolean;
   menuOptions: MenuOption[];
 };
 
-export const Header: FunctionComponent<HeaderProps> = ({ menuOptions }) => {
+export const Header: FunctionComponent<HeaderProps> = ({ description, showBrand, menuOptions }) => (
+  <div className="flex flex-row items-center justify-between gap-6 pl-8 pr-6 py-2">
+    <div className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1">
+      {showBrand ? (
+        <>
+          <LanternIcon className="text-theme-color" />
+          <span className="text-white font-bold">Lantern</span>
+        </>
+      ) : null}
+      <span className="text-neutral-400 text-sm" data-testid="run-description">
+        {description}
+      </span>
+    </div>
+    <Menu options={menuOptions} />
+  </div>
+);
+
+const Menu = ({ options }: { options: MenuOption[] }) => {
   const [open, setOpen] = React.useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -34,12 +56,12 @@ export const Header: FunctionComponent<HeaderProps> = ({ menuOptions }) => {
     };
   }, [open]);
 
-  if (menuOptions.length === 0) {
+  if (options.length === 0) {
     return null;
   }
 
   return (
-    <div ref={containerRef} className="relative float-right">
+    <div ref={containerRef} className="relative shrink-0">
       <button
         type="button"
         id="report-menu-button"
@@ -48,7 +70,7 @@ export const Header: FunctionComponent<HeaderProps> = ({ menuOptions }) => {
         aria-expanded={open ? "true" : undefined}
         aria-label="Report menu"
         onClick={() => setOpen((wasOpen) => !wasOpen)}
-        className="p-2 m-1 rounded-full text-neutral-300 hover:bg-white/10"
+        className="block p-2 rounded-full text-neutral-300 hover:bg-white/10"
       >
         <MoreVertIcon />
       </button>
@@ -57,9 +79,9 @@ export const Header: FunctionComponent<HeaderProps> = ({ menuOptions }) => {
           id="report-menu"
           role="menu"
           aria-labelledby="report-menu-button"
-          className="absolute right-1 top-1 z-50 min-w-48 py-2 rounded bg-white text-black shadow-lg"
+          className="absolute right-0 top-0 z-50 min-w-48 py-2 rounded bg-white text-black shadow-lg"
         >
-          {menuOptions.map((option: MenuOption) => (
+          {options.map((option: MenuOption) => (
             <li key={option.label} role="none">
               <button
                 type="button"
@@ -68,7 +90,7 @@ export const Header: FunctionComponent<HeaderProps> = ({ menuOptions }) => {
                   option.onClick();
                   setOpen(false);
                 }}
-                className="flex items-center gap-3 w-full px-4 py-1.5 text-left hover:bg-black/5"
+                className="flex items-center gap-3 w-full px-4 py-1.5 text-left hover:bg-black/5 focus-visible:-outline-offset-2 focus-visible:outline-black"
               >
                 <span className="text-neutral-600">{option.icon}</span>
                 <span>{option.label}</span>

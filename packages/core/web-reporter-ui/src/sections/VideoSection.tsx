@@ -83,8 +83,8 @@ export const VideoSection = ({ results }: { results: AveragedTestCaseResult[] })
   // One handle per result, filled in by callback refs: creating a fresh `createRef` per result on
   // every render would both discard the handles and make the React Compiler bail out.
   const videoHandlesRef = useRef<(VideoHandle | null)[]>([]);
-  const [isPanelExpanded, setIsPanelExpanded] = useState(false);
-  const togglePanel = () => setIsPanelExpanded((prevIsPanelExpanded) => !prevIsPanelExpanded);
+  const [isExpanded, setIsExpanded] = useState(true);
+  const togglePanel = () => setIsExpanded((wasExpanded) => !wasExpanded);
 
   const resetVideos = () => {
     // Nice to start a bit before start of measures to see app opening for instance
@@ -102,18 +102,22 @@ export const VideoSection = ({ results }: { results: AveragedTestCaseResult[] })
   return (
     <div
       className={`flex flex-row flex-nowrap h-full justify-center bg-dark-charcoal overflow-auto py-8 shrink-0 transition-[max-width] ${
-        isPanelExpanded ? "max-w-[24px]" : "max-w-[50vw]"
+        isExpanded ? "max-w-[50vw]" : "max-w-[24px]"
       }`}
     >
-      <div className="self-center py-8 cursor-pointer" onClick={togglePanel}>
+      <button
+        type="button"
+        aria-label="Videos"
+        aria-expanded={isExpanded}
+        onClick={togglePanel}
+        className="self-center py-8 cursor-pointer"
+      >
         <ArrowDownIcon
           size={24}
-          className={`transition-transform ease-linear ${
-            isPanelExpanded ? "rotate-90" : "-rotate-90"
-          }`}
+          className={`transition-transform ease-linear ${isExpanded ? "-rotate-90" : "rotate-90"}`}
         />
-      </div>
-      <div className="flex flex-col justify-center overflow-hidden">
+      </button>
+      <div className="flex flex-col justify-center overflow-hidden" inert={!isExpanded}>
         <div className="flex flex-row">
           {results.length > 1 ? (
             <div className="flex flex-row">

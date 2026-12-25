@@ -600,6 +600,50 @@ describe("<ReporterView />", () => {
       expect(getThreadNames()).toHaveLength(5);
     });
 
+    it("can be sorted by what they do at the cursor", () => {
+      const getSortedColumns = () =>
+        screen
+          .getAllByRole("columnheader")
+          .filter((heading) => heading.getAttribute("aria-sort") === "descending")
+          .map((heading) => heading.textContent?.replace(/\s↓$/, ""));
+      const calm = { steady: 30, quiet: 1, early: 0, late: 0 };
+      const build = (name: string, second: object, third: object) =>
+        buildResult(name, [
+          buildIteration([
+            { threads: calm },
+            { threads: { ...calm, ...second } },
+            { threads: { ...calm, ...third } },
+          ]),
+        ]);
+      const results = [build("Before", { early: 45 }, {}), build("After", {}, { late: 60 })];
+      render(<IterationsReporterView results={results} />);
+      expect(getThreadNames()).toEqual(["steady", "late", "early", "quiet"]);
+      expect(getSortedColumns()).toEqual(["Average, % of one core"]);
+
+      // The two that do nothing yet are in the order of their averages
+      fireEvent.click(screen.getByRole("button", { name: "At 0.0 s" }));
+      expect(getThreadNames()).toEqual(["steady", "quiet", "late", "early"]);
+
+      fireEvent.keyDown(getTimeSlider(), { key: "ArrowRight" });
+      expect(getThreadNames()).toEqual(["early", "steady", "quiet", "late"]);
+      expect(getSortedColumns()).toEqual(["At 0.5 s"]);
+
+      fireEvent.click(screen.getByRole("button", { name: "Average, % of one core" }));
+      expect(getThreadNames()).toEqual(["steady", "late", "early", "quiet"]);
+    });
+
+    it("are sorted by the figures of the picked iteration", () => {
+      const iterations = [
+        { a: 50, b: 10 },
+        { a: 5, b: 20 },
+      ].map((threads) => buildIteration([{ threads }, { threads }]));
+      render(<IterationsReporterView results={[buildResult("Changing", iterations)]} />);
+      expect(getThreadNames()).toEqual(["a", "b"]);
+
+      pickIteration("2");
+      expect(getThreadNames()).toEqual(["b", "a"]);
+    });
+
     it("get a chart when they are picked", () => {
       const getThreadCharts = () =>
         screen

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Report, roundToDecimal, sanitizeProcessName } from "@lantern/reporter";
 import { Card } from "../components/Card";
 import { getSeriesColor } from "../theme/colors";
@@ -21,19 +21,37 @@ const getUsages = (report: Report) =>
       .averageCpuUsagePerProcess.map(({ processName, cpuUsage }) => [processName, cpuUsage])
   );
 
-/** Every thread of the results, the busiest one first. */
-const getThreadNames = (reports: Report[]) => {
-  const highestUsages = new Map<string, number>();
-  reports.map(getUsages).forEach((usages) =>
-    usages.forEach((usage, name) => {
-      highestUsages.set(name, Math.max(usage, highestUsages.get(name) ?? 0));
-    })
-  );
+const getHighest = (usages: (number | undefined)[]) =>
+  Math.max(...usages.map((usage) => usage ?? 0));
 
-  return [...highestUsages.keys()].sort(
-    (a, b) => (highestUsages.get(b) ?? 0) - (highestUsages.get(a) ?? 0)
-  );
-};
+/** The heading of a column. It puts the threads that are the busiest there first. */
+const SortingHeading = ({
+  isSorted,
+  onSort,
+  children,
+}: {
+  isSorted: boolean;
+  onSort: () => void;
+  children: React.ReactNode;
+}) => (
+  <th
+    role="columnheader"
+    aria-sort={isSorted ? "descending" : undefined}
+    className="font-normal text-left"
+  >
+    <button type="button" onClick={onSort} className="group -my-1 py-1 text-left hover:text-ink">
+      {children}
+      {/* Never alone on a line */}
+      {"\u00a0"}
+      <span
+        aria-hidden="true"
+        className={isSorted ? "text-ink" : "opacity-40 group-hover:opacity-100"}
+      >
+        ↓
+      </span>
+    </button>
+  </th>
+);
 
 /** One bar per result. */
 const Bars = ({ usages }: { usages: (number | undefined)[] }) => (
@@ -80,15 +98,52 @@ export const BusiestThreads = ({
   onToggleThread: (threadName: string) => void;
 }) => {
   const [showAll, setShowAll] = useState(false);
-  const threadNames = getThreadNames(reports);
+  const [sortedBy, setSortedBy] = useState<"average" | "cursor">("average");
+  const listRef = useRef<HTMLDivElement>(null);
+  const threadNames = [...new Set(reports.flatMap((report) => [...getUsages(report).keys()]))];
   // The profiler does not tell the threads apart
   if (threadNames.length < 2) return null;
 
   const averages = selectedReports.map(getUsages);
+  const measuresAtCursor = runs.map((run) => {
+    const index = findIndexAt(run, cursor.time);
+
+    return index === undefined ? undefined : run.measures[index];
+  });
+  // Threads as busy as each other at the cursor, which most of them are at 0, stay in the order of
+  // their averages
+  const threads = threadNames
+    .map((name) => {
+      const average = selectedReports.map((report, i) =>
+        report.hasMeasures() ? (averages[i].get(name) ?? 0) : undefined
+      );
+      const atCursor = measuresAtCursor.map(
+        (measure) => measure && (measure.cpu.perName[name] ?? 0)
+      );
+      const highestAverage = getHighest(average);
+
+      return {
+        name,
+        average,
+        atCursor,
+        highestAverage,
+        rank: sortedBy === "average" ? highestAverage : getHighest(atCursor),
+      };
+    })
+    .sort((a, b) => b.rank - a.rank || b.highestAverage - a.highestAverage);
+
+  const sortBy = (column: typeof sortedBy) => {
+    setSortedBy(column);
+    if (listRef.current) listRef.current.scrollTop = 0;
+  };
 
   return (
     <Card title="Busiest threads" caption="Pick a thread to see it in the timeline">
-      <div className={`@container/threads ${showAll ? "max-h-[32rem] overflow-y-auto" : ""}`}>
+      <div
+        ref={listRef}
+        // Without the anchor, or the list would scroll along with a thread that changes places
+        className={`@container/threads [overflow-anchor:none] ${showAll ? "max-h-[32rem] overflow-y-auto" : ""}`}
+      >
         {/* The roles are the ones of the elements, which lose them in a grid */}
         <table role="table" className="w-full">
           <thead role="rowgroup" className="sticky top-0 z-10 bg-card text-dim text-[13px]">
@@ -96,52 +151,42 @@ export const BusiestThreads = ({
               <th role="columnheader" className={NAME_CLASS_NAME}>
                 <span className="sr-only">Thread</span>
               </th>
-              <th role="columnheader" className="font-normal text-left">
+              <SortingHeading isSorted={sortedBy === "average"} onSort={() => sortBy("average")}>
                 Average, % of one core
-              </th>
-              <th role="columnheader" className="font-normal text-left">
+              </SortingHeading>
+              <SortingHeading isSorted={sortedBy === "cursor"} onSort={() => sortBy("cursor")}>
                 {`At ${formatTime(cursor.time, duration)}`}
-              </th>
+              </SortingHeading>
             </tr>
           </thead>
           <tbody role="rowgroup">
-            {threadNames.slice(0, showAll ? undefined : BUSIEST_THREAD_COUNT).map((threadName) => {
-              const Icon = THREAD_ICON_MAPPING[threadName];
+            {threads
+              .slice(0, showAll ? undefined : BUSIEST_THREAD_COUNT)
+              .map(({ name, average, atCursor }) => {
+                const Icon = THREAD_ICON_MAPPING[name];
 
-              return (
-                <tr key={threadName} role="row" className={ROW_CLASS_NAME}>
-                  <th scope="row" role="rowheader" className={NAME_CLASS_NAME}>
-                    <button
-                      type="button"
-                      aria-pressed={shownThreadNames.includes(threadName)}
-                      onClick={() => onToggleThread(threadName)}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 border border-line rounded-lg text-left wrap-anywhere hover:border-dim aria-pressed:bg-ink aria-pressed:text-page aria-pressed:border-ink"
-                    >
-                      {Icon ? <Icon size={18} /> : null}
-                      {sanitizeProcessName(threadName)}
-                    </button>
-                  </th>
-                  <td role="cell">
-                    <Bars
-                      usages={selectedReports.map((report, i) =>
-                        report.hasMeasures() ? (averages[i].get(threadName) ?? 0) : undefined
-                      )}
-                    />
-                  </td>
-                  <td role="cell">
-                    <Bars
-                      usages={runs.map((run) => {
-                        const index = findIndexAt(run, cursor.time);
-
-                        return index === undefined
-                          ? undefined
-                          : (run.measures[index].cpu.perName[threadName] ?? 0);
-                      })}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
+                return (
+                  <tr key={name} role="row" className={ROW_CLASS_NAME}>
+                    <th scope="row" role="rowheader" className={NAME_CLASS_NAME}>
+                      <button
+                        type="button"
+                        aria-pressed={shownThreadNames.includes(name)}
+                        onClick={() => onToggleThread(name)}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 border border-line rounded-lg text-left wrap-anywhere hover:border-dim aria-pressed:bg-ink aria-pressed:text-page aria-pressed:border-ink"
+                      >
+                        {Icon ? <Icon size={18} /> : null}
+                        {sanitizeProcessName(name)}
+                      </button>
+                    </th>
+                    <td role="cell">
+                      <Bars usages={average} />
+                    </td>
+                    <td role="cell">
+                      <Bars usages={atCursor} />
+                    </td>
+                  </tr>
+                );
+              })}
           </tbody>
         </table>
       </div>

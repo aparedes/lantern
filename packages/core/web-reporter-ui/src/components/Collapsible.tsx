@@ -3,15 +3,16 @@ import React, {
   PropsWithChildren,
   useCallback,
   useEffect,
-  useLayoutEffect,
-  useRef,
   useState,
 } from "react";
 import { ArrowDownIcon } from "./icons/ArrowDownIcon";
 
 type Props = PropsWithChildren<{
+  /** Goes in a button: only phrasing content (`span`, not `div`). */
   header: React.ReactNode;
   className?: string;
+  /** Horizontal padding, of the header and of the children. */
+  paddingClassName?: string;
   unmountOnExit?: boolean;
 }>;
 
@@ -57,38 +58,37 @@ const useCollapsible = (unmountOnExit: boolean) => {
 export const Collapsible: FunctionComponent<Props> = ({
   header,
   className,
+  paddingClassName = "px-6",
   children,
   unmountOnExit = false,
 }) => {
-  const childrenContainerRef = useRef<HTMLDivElement>(null);
-
   const { isExpanded, showChildren, toggleIsExpanded } = useCollapsible(unmountOnExit);
 
-  // The height to animate to is measured from the DOM once the children are committed — reading
-  // `scrollHeight` during render is a ref access the React Compiler refuses to optimise around.
-  // A layout effect keeps the measurement in the same frame, so the transition still starts
-  // from 0 and the page never paints an unmeasured expanded state.
-  const [contentHeight, setContentHeight] = useState(0);
-  useLayoutEffect(() => {
-    setContentHeight(isExpanded ? (childrenContainerRef.current?.scrollHeight ?? 0) : 0);
-  }, [isExpanded, children]);
-
   return (
-    <div className={`${className} cursor-pointer`} onClick={toggleIsExpanded}>
-      <div className="flex flex-row w-full items-center">
-        <div className="flex-1">{header}</div>
-        <ArrowDownIcon
-          className={`${isExpanded ? "rotate-180" : "rotate-0"} transition-transform ease-linear`}
-        />
-      </div>
-
-      <div
-        ref={childrenContainerRef}
-        className={`cursor-default overflow-hidden transition-[height] duration-300`}
-        style={{ height: contentHeight }}
-        onClick={(event) => event.stopPropagation()}
+    <div className={className}>
+      <button
+        type="button"
+        aria-expanded={isExpanded}
+        onClick={toggleIsExpanded}
+        className={`flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 ${paddingClassName}`}
       >
-        {showChildren ? children : null}
+        <span className="flex-1">{header}</span>
+        <ArrowDownIcon
+          className={`${isExpanded ? "rotate-180" : "rotate-0"} shrink-0 transition-transform ease-linear`}
+        />
+      </button>
+
+      {/* A grid row can be animated from nothing to the height of its content, whatever it is */}
+      <div
+        className={`grid transition-[grid-template-rows] duration-300 ${
+          isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+        // Out of sight, so out of reach too: the children can hold links and checkboxes
+        inert={!isExpanded}
+      >
+        <div className="overflow-hidden">
+          {showChildren ? <div className={`pb-4 ${paddingClassName}`}>{children}</div> : null}
+        </div>
       </div>
     </div>
   );

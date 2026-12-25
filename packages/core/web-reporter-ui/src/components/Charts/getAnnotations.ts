@@ -1,5 +1,7 @@
-import { getColorPalette } from "../../theme/colors";
 import { AnnotationInterval } from "./types";
+
+/** Neutral: neither the color of a result nor the one of a zone. */
+const CURSOR_COLOR = "#f2f2f3";
 
 const getAnnotationInterval = (annotationIntervalList: AnnotationInterval[]) => {
   const layout = annotationIntervalList?.map(({ y, y2, label, color }) => ({
@@ -20,27 +22,22 @@ const getAnnotationInterval = (annotationIntervalList: AnnotationInterval[]) => 
   return layout;
 };
 
-const getVideoCurrentTimeAnnotation = () => {
-  const palette = getColorPalette();
-  const lastColor = palette[palette.length - 1];
-
-  return [
-    {
-      x: 0,
-      strokeDashArray: 0,
-      borderColor: lastColor,
-      label: {
-        borderColor: lastColor,
-        style: {
-          color: "#fff",
-          background: lastColor,
-        },
-        text: "Video",
-        position: "right",
+const getVideoCurrentTimeAnnotation = () => [
+  {
+    x: 0,
+    strokeDashArray: 0,
+    borderColor: CURSOR_COLOR,
+    label: {
+      borderColor: CURSOR_COLOR,
+      style: {
+        color: "#131313",
+        background: CURSOR_COLOR,
       },
+      text: "Video",
+      position: "right",
     },
-  ];
-};
+  },
+];
 
 /**
  * The y-axis bands (danger/safe zones) do not depend on the video: they must show up whether or

@@ -1,7 +1,7 @@
 import React, { useMemo, useContext, useEffect, useRef } from "react";
 import { VideoEnabledContext } from "../../../videoCurrentTimeContext";
 import { ApexOptions, type ApexTooltipCustomOpts } from "apexcharts";
-import { getColorPalette } from "../../theme/colors";
+import { seriesColors } from "../../theme/colors";
 import { getLastX, useSetVideoTimeOnMouseHover } from "./useSetVideoTimeOnMouseHover";
 import { AnnotationInterval, LineSeriesType } from "./types";
 import { getAnnotations } from "./getAnnotations";
@@ -25,7 +25,7 @@ export const ReportChart = ({
   timeLimit,
   maxValue,
   showLegendForSingleSeries,
-  colors = getColorPalette(),
+  colors = seriesColors,
   annotationIntervalList = undefined,
 }: {
   title: string | React.ReactNode;

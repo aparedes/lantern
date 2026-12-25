@@ -19,8 +19,6 @@ import { describe, test, expect, beforeAll, afterAll, spyOn } from "bun:test";
 
 spyOn(shell, "open").mockImplementation(() => undefined);
 
-Math.random = () => 0.5;
-
 // Set me to LogLevel.DEBUG to see the debug logs
 Logger.setLogLevel(LogLevel.SILENT);
 

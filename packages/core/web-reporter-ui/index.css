@@ -29,31 +29,24 @@
   --color-dark-charcoal: #131313;
   --color-light-charcoal: #1b1b1d;
 
+  /* The accent: buttons, switches, focus rings... Never a result, those have `--series-*`. */
+  --color-theme-color: #f5a524;
+  --color-theme-color-100: rgba(245, 165, 36, 0.13);
+  --shadow-glow: 0 0 10px 0 var(--color-theme-color);
+
   --color-error: #e62e2e;
   --color-warning: #e67f17;
   --color-success: #158000;
-}
 
-/*
-  The accent colour is picked at runtime by `setThemeAtRandom()`, which sets `data-theme` on
-  <html>, and `ReportSummary` re-scopes it per card so each report gets its own accent (see
-  the `[data-theme]` rules at the bottom of this file). These tokens must therefore stay live
-  `var()` references resolved on the element that uses them — hence `inline`: a non-inline
-  `@theme` would emit `--color-theme-color: var(--theme-color)` on `:root`, freezing the
-  accent to the document-level theme and breaking the per-card scoping.
-*/
-@theme inline {
-  --color-theme-color: var(--theme-color);
-  --color-theme-color-100: var(--theme-color-100);
-
-  --shadow-glow: 0 0 10px 0 var(--theme-color);
+  /* What became of a metric since the baseline. Never on their own: a word always says it too. */
+  --color-better: #53c556;
+  --color-worse: #f07a7b;
 }
 
 @utility bg-gradient-radial {
-  /* `--theme-color-100` rather than the token, for the same per-element-resolution reason. */
   background-image: radial-gradient(
     57.7% 57.7% at 50% 0%,
-    var(--theme-color-100) 0%,
+    var(--color-theme-color-100) 0%,
     rgba(29, 29, 31, 0) 100%
   );
 }
@@ -78,34 +71,23 @@
 
 @layer base {
   html {
-    --bright-yellow: #fff500;
-    --bright-green: #00ff75;
-    --bright-magenta: #ff36af;
-    --bright-cyan: #00ffff;
-
-    --bright-yellow-rgb: 255, 245, 0;
-    --bright-green-rgb: 0, 255, 117;
-    --bright-magenta-rgb: 255, 54, 175;
-    --bright-cyan-rgb: 0, 255, 255;
+    /*
+      The colors of the compared results, see `theme/colors.ts`. Checked against the background
+      of the charts for the three kinds of color blindness: any two neighbors stay apart, and so
+      do any two of the first three. Check again before changing a value or the order.
+    */
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-8: #eb6263;
   }
 
-  [data-theme="bright-yellow"] {
-    --theme-color: #fff500;
-    --theme-color-100: rgba(255, 245, 0, 0.13);
-  }
-
-  [data-theme="bright-green"] {
-    --theme-color: #00ff75;
-    --theme-color-100: rgba(0, 255, 117, 0.13);
-  }
-
-  [data-theme="bright-magenta"] {
-    --theme-color: #ff36af;
-    --theme-color-100: rgba(255, 54, 175, 0.13);
-  }
-
-  [data-theme="bright-cyan"] {
-    --theme-color: #00ffff;
-    --theme-color-100: rgba(0, 255, 255, 0.13);
+  :focus-visible {
+    outline: 2px solid var(--color-theme-color);
+    outline-offset: 2px;
   }
 }

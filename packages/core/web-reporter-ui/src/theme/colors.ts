@@ -1,34 +1,14 @@
-export const themeColors = [
-  "bright-yellow",
-  "bright-green",
-  "bright-magenta",
-  "bright-cyan",
-] as const;
-type ThemeColor = (typeof themeColors)[number];
+/** How many `--series-*` colors `index.css` defines. */
+const SERIES_COLOR_COUNT = 8;
 
-let COLOR_PALETTE: string[] = [];
+/**
+ * One color per compared result (or per thread, for a single result), always handed out in this
+ * order: the first result is blue in every report. The order matters, see `index.css`.
+ */
+export const seriesColors = Array.from(
+  { length: SERIES_COLOR_COUNT },
+  (_, i) => `var(--series-${i + 1})`
+);
 
-export const getThemeColor = (): ThemeColor => document.documentElement.dataset.theme as ThemeColor;
-
-export const setThemeAtRandom = () => {
-  document.documentElement.dataset.theme =
-    themeColors[Math.floor(Math.random() * themeColors.length)];
-  COLOR_PALETTE = getThemeColorPalette().map((color) => `var(--${color})`);
-};
-
-export const getThemeColorPalette = () => {
-  const mainThemeColor = getThemeColor();
-
-  const colorsStartingWithMainTheme = themeColors.map(
-    (_, i) => themeColors[(themeColors.indexOf(mainThemeColor) + i) % themeColors.length]
-  );
-
-  return colorsStartingWithMainTheme;
-};
-
-export const getColorPalette = () => COLOR_PALETTE;
-
-export const getColorFromIndex = (i: number): string => {
-  const colorPalette = getColorPalette();
-  return colorPalette[i % colorPalette.length];
-};
+/** The color of the result at `index`. They start over once they are all taken. */
+export const getSeriesColor = (index: number) => seriesColors[index % seriesColors.length];

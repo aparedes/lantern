@@ -2,7 +2,7 @@ import React from "react";
 import { AveragedTestCaseResult, Measure } from "@lantern/types";
 import { ComparativeThreadTable, ThreadTable } from "../components/ThreadTable";
 import { Collapsible } from "../components/Collapsible";
-import { getColorPalette } from "../theme/colors";
+import { getSeriesColor } from "../theme/colors";
 import { getAverageCpuUsage, getMeasureOffsets, roundToDecimal } from "@lantern/reporter";
 import { ReportChart } from "../components/Charts/ReportChart";
 import { THREAD_ICON_MAPPING, getAutoSelectedThreads, getNumberOfThreads } from "./threads";
@@ -80,15 +80,17 @@ export const CPUReport = ({ results }: { results: AveragedTestCaseResult[] }) =>
             title={chartTitle}
             height={500}
             series={threads}
-            colors={results.length > 1 ? getColorPalette().slice(0, results.length) : undefined}
+            // The threads of a result all have its color, whatever their number
+            colors={results.length > 1 ? results.map((_, i) => getSeriesColor(i)) : undefined}
             maxValue={100}
             showLegendForSingleSeries
             annotationIntervalList={perThreadCpuAnnotationInterval}
           />
           <Collapsible
             unmountOnExit
-            header={<div className="text-neutral-200 text-xl">{"Other threads"}</div>}
-            className="border rounded-lg border-gray-800 py-4 px-4"
+            header={<span className="text-neutral-200 text-xl">Other threads</span>}
+            className="border rounded-lg border-gray-800"
+            paddingClassName="px-4"
           >
             {results.length > 1 ? (
               <ComparativeThreadTable

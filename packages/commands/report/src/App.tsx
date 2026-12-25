@@ -1,6 +1,6 @@
 import React from "react";
 import { TestCaseResult } from "@lantern/types";
-import { IterationsReporterView, PageBackground, setThemeAtRandom } from "@lantern/web-reporter-ui";
+import { IterationsReporterView, PageBackground } from "@lantern/web-reporter-ui";
 
 // @ts-expect-error
 // oxlint-disable-next-line prefer-const
@@ -42,8 +42,6 @@ let testCaseResults: TestCaseResult[] =
 //   }));
 // };
 
-setThemeAtRandom();
-
 export function App() {
   // testCaseResults = useTimeSimulationResults();
   if (!testCaseResults) return null;
@@ -51,7 +49,7 @@ export function App() {
   return (
     <>
       <PageBackground />
-      <IterationsReporterView results={testCaseResults} />
+      <IterationsReporterView results={testCaseResults} showBrand />
     </>
   );
 }

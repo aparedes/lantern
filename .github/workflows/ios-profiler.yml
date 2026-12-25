@@ -1,0 +1,38 @@
+name: iOS profiler
+
+# The only job that needs a Mac. GitHub can run out of them, and then the job fails without having
+# started: it only runs when the code it builds changes, nothing else in the repository has an
+# effect on it. After a change to this file, run it by hand.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/platforms/ios/rust-profiler/**"
+  pull_request:
+    branches:
+      - main
+      - "**/main"
+    paths:
+      - "packages/platforms/ios/rust-profiler/**"
+  workflow_dispatch:
+
+jobs:
+  rust-profiler-ios:
+    # The iOS profiler runs on the Mac (usbmuxd/CoreDevice tunnel), so build it where it ships.
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: packages/platforms/ios/rust-profiler
+    steps:
+      - uses: actions/checkout@v4
+      - name: Format
+        run: cargo fmt --check
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        run: cargo test
+      # The committed bin/ binary (arm64 only) is embedded by build:standalone — verify it
+      # still builds from the checked-in source.
+      - name: Build the macOS binary
+        run: ./build_macos.sh

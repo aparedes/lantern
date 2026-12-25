@@ -53,7 +53,11 @@ export class Report {
   private cachedScore: number | undefined;
   private cachedStats: ReportStats | undefined;
 
-  constructor(result: TestCaseResult) {
+  constructor(
+    result: TestCaseResult,
+    /** One iteration of a result rather than the whole of it, see `selectIteration`. */
+    private isSingleIteration = false
+  ) {
     this.result = result;
     this.reportedIterations = getReportedIterations(result.iterations);
     this.iterationSummaries = getAveragedIterations(result.iterations).map(summarizeIteration);
@@ -102,8 +106,21 @@ export class Report {
   }
 
   public get score() {
-    this.cachedScore ??= this.averagedResult.score ?? getScore(this.averagedResult);
+    const customScore = this.isSingleIteration ? undefined : this.result.score;
+
+    this.cachedScore ??= customScore ?? getScore(this.averagedResult);
     return this.cachedScore;
+  }
+
+  /**
+   * Tells which score is shown when the test has a `getScore` of its own: that "custom" one covers
+   * the whole run, so a single iteration gets our "standard" one. The two are not on the same
+   * scale. Undefined for any other test: there is only our score then.
+   */
+  public getScoreType(): "custom" | "standard" | undefined {
+    if (typeof this.result.score !== "number") return undefined;
+
+    return this.isSingleIteration ? "standard" : "custom";
   }
 
   public getIterationCount() {
@@ -122,10 +139,13 @@ export class Report {
   public selectIteration(iterationIndex: number): Report {
     const isInBounds = iterationIndex >= 0 && iterationIndex < this.reportedIterations.length;
 
-    return new Report({
-      ...this.result,
-      iterations: isInBounds ? [this.reportedIterations[iterationIndex]] : [],
-    });
+    return new Report(
+      {
+        ...this.result,
+        iterations: isInBounds ? [this.reportedIterations[iterationIndex]] : [],
+      },
+      true
+    );
   }
 
   /** Indexes, as for `selectIteration`, of the iterations much shorter than the others. */

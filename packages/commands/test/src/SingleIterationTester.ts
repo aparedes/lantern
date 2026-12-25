@@ -16,6 +16,7 @@ export interface TestCase {
   /** Runs after every iteration, whether it succeeded or not */
   afterTest?: () => Promise<void> | void;
   duration?: number;
+  /** Replaces the score of the whole run, from 0 to 100. The report labels it as custom. */
   getScore?: (result: AveragedTestCaseResult) => number;
 }
 

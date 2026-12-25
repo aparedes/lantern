@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { AveragedTestCaseResult, Measure, POLLING_INTERVAL } from "@lantern/types";
-import { getScore } from "../getScore";
+import { getScore, getScoreDetails } from "../getScore";
 import { averageTestCaseResult } from "../averageIterations";
 
 const measure = (perName: { [processName: string]: number }, fps?: number): Measure => ({
@@ -85,5 +85,40 @@ describe("getScore", () => {
 
   it("ignores high CPU usage when the only thread is 'Total'", () => {
     expect(getScore(buildResult([[measure({ Total: 95 }, 60)]]))).toBe(93);
+  });
+});
+
+describe("getScoreDetails", () => {
+  it("tells how many points each part of the score took away", () => {
+    // fps 30/60 -> 50, which counts for half
+    expect(getScoreDetails(buildResult([[measure({ UI: 50 }, 30)]]))).toEqual({
+      score: 75,
+      lostPoints: { cpu: 0, fps: 25, lockedThreads: 0 },
+    });
+
+    // cpu 100 -> 84.33, which counts for half: 7.8 points. Half of the 92.2 left go to the locked
+    // half of the run: 46.1 points. They add up to 53.9, shown as 100 - 46 = 54.
+    const busy = measure({ UI: 95, JS: 95 }, 60);
+    const idle = measure({ UI: 5, JS: 5 }, 60);
+    expect(getScoreDetails(buildResult([[busy, idle]]))).toEqual({
+      score: 46,
+      lostPoints: { cpu: 8, fps: 0, lockedThreads: 46 },
+    });
+  });
+
+  it("leaves out the parts that the result cannot tell", () => {
+    // Without any FPS the CPU usage counts in full: cpu 110 -> 81.17
+    expect(getScoreDetails(buildResult([[measure({ UI: 80, JS: 30 })]]))).toEqual({
+      score: 81,
+      lostPoints: { cpu: 19, lockedThreads: 0 },
+    });
+    expect(getScoreDetails(buildResult([[measure({ Total: 95 }, 60)]]))).toEqual({
+      score: 93,
+      lostPoints: { cpu: 7, fps: 0 },
+    });
+  });
+
+  it("has no points to account for without any measure", () => {
+    expect(getScoreDetails(buildResult([[]]))).toEqual({ score: 0 });
   });
 });

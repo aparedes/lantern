@@ -1,5 +1,5 @@
 import { AveragedTestCaseResult, TestCaseIterationResult } from "@lantern/types";
-import { roundToDecimal } from "../utils/round";
+import { roundToDecimal, roundToSum } from "../utils/round";
 import { average, averageEachIteration, getAveragedIterations } from "./averageIterations";
 import { getAverageCpuUsage } from "./cpu";
 import { getAverageFPSUsage } from "./fps";
@@ -25,8 +25,19 @@ const getTimePercentageThreadlocked = (iterations: TestCaseIterationResult[]) =>
   return Math.min(Math.max(0, average(ratios) ?? 0), 1);
 };
 
-export const getScore = (result: AveragedTestCaseResult) => {
-  if (result.average.measures.length === 0) return 0;
+/** What each part of the score took off the 100 points, rounded so as to add up. */
+export interface LostPoints {
+  cpu: number;
+  /** Undefined without any FPS sample: the score does without them. */
+  fps?: number;
+  /** Undefined when the threads are not told apart: there is no knowing whether one was locked. */
+  lockedThreads?: number;
+}
+
+export const getScoreDetails = (
+  result: AveragedTestCaseResult
+): { score: number; lostPoints?: LostPoints } => {
+  if (result.average.measures.length === 0) return { score: 0 };
 
   const averagedIterations = getAveragedIterations(result.iterations);
   // The averaged run stands in for the iterations when the result does not carry them
@@ -35,19 +46,40 @@ export const getScore = (result: AveragedTestCaseResult) => {
   const averageUIFPS = getAverageFPSUsage(iterationAverages);
   const averageCPUUsage = getAverageCpuUsage(iterationAverages);
 
-  const scores = [calculateCpuScore(averageCPUUsage)];
+  const hasFps = averageUIFPS !== undefined;
+  const hasThreads = canComputeHighCpuUsage(result);
 
-  if (averageUIFPS !== undefined) {
-    const fpsScore = (averageUIFPS * 100) / (result?.specs?.refreshRate ?? 60);
-    scores.push(clampToPercentage(fpsScore));
-  }
+  const cpuScore = calculateCpuScore(averageCPUUsage);
+  const fpsScore = hasFps
+    ? clampToPercentage((averageUIFPS * 100) / (result?.specs?.refreshRate ?? 60))
+    : undefined;
+  const averageScore = average([cpuScore, fpsScore]) ?? 0;
+  const timePercentageThreadlocked = hasThreads ? getTimePercentageThreadlocked(iterations) : 0;
 
-  const timePercentageThreadlocked = canComputeHighCpuUsage(result)
-    ? getTimePercentageThreadlocked(iterations)
-    : 0;
-
-  return roundToDecimal(
-    clampToPercentage((average(scores) ?? 0) * (1 - timePercentageThreadlocked)),
+  const score = roundToDecimal(
+    clampToPercentage(averageScore * (1 - timePercentageThreadlocked)),
     0
   );
+
+  // The locked time takes its share of what the CPU usage and the FPS left
+  const averagedCount = hasFps ? 2 : 1;
+  const [cpu, fps, lockedThreads] = roundToSum(
+    [
+      (100 - cpuScore) / averagedCount,
+      (100 - (fpsScore ?? 100)) / averagedCount,
+      averageScore * timePercentageThreadlocked,
+    ],
+    100 - score
+  );
+
+  return {
+    score,
+    lostPoints: {
+      cpu,
+      ...(hasFps ? { fps } : {}),
+      ...(hasThreads ? { lockedThreads } : {}),
+    },
+  };
 };
+
+export const getScore = (result: AveragedTestCaseResult) => getScoreDetails(result).score;

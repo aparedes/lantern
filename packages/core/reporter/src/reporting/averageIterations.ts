@@ -4,6 +4,7 @@ import {
   TestCaseIterationResult,
   TestCaseResult,
 } from "@lantern/types";
+import { maxOf, minOf } from "../utils/definedValues";
 import { getHighCpuUsage, HIGH_CPU_USAGE_THRESHOLD } from "./highCpu";
 import { getMeasureOffsets } from "./timeline";
 
@@ -115,6 +116,24 @@ export const averageIterations = (results: TestCaseIterationResult[]): TestCaseI
     status: "SUCCESS",
   };
 };
+
+/**
+ * What the averaged run leaves out: sample by sample, the lowest and the highest value among the
+ * iterations still running. Undefined where none of them has the value.
+ */
+export const getRangeOfIterations = (
+  results: TestCaseIterationResult[],
+  getValue: (measure: Measure) => number | undefined
+): ([lowest: number, highest: number] | undefined)[] =>
+  Array.from({ length: getAveragedLength(results) }, (_, i) => {
+    const values = results.map(({ measures }) =>
+      i < measures.length ? getValue(measures[i]) : undefined
+    );
+    const lowest = minOf(values);
+    const highest = maxOf(values);
+
+    return lowest === undefined || highest === undefined ? undefined : [lowest, highest];
+  });
 
 export const averageHighCpuUsage = (
   results: TestCaseIterationResult[],

@@ -205,6 +205,26 @@ describe("IOSProfiler apps", () => {
     ]);
   });
 
+  it("gets both lists before a session that is started meanwhile", async () => {
+    const profiler = new IOSProfiler();
+    const listing = profiler.listApps();
+    const child = await resolveOn(await currentChild(), [UDID]);
+    const apps = await nthRequest(child, 1);
+
+    const session = profiler.startSession("com.example.a");
+    // Lets the session get in line
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    child.respond(apps.id, []);
+    // A poll would have it refused
+    const running = await nthRequest(child, 2);
+    expect(running.cmd).toBe("running-apps");
+    child.respond(running.id, []);
+
+    expect(await listing).toEqual([]);
+    expect((await nthRequest(child, 3)).cmd).toBe("poll");
+    session.dispose();
+  });
+
   it("detects the only running app, and asks to pick otherwise", async () => {
     const profiler = new IOSProfiler();
     const detecting = profiler.detectCurrentBundleId();

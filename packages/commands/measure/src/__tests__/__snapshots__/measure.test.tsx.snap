@@ -1,972 +1,143 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`lantern measure interactive it displays measures: Web app with no measures yet - 1. TEXT 1`] = `
-"Android
-Auto-Detect
-Stop Measuring
-Reset
-Android · Pixel 7 · 120 Hz
-com.example
-Average Test Runtime
--
-Time taken to run the test.
-Can be helpful to measure Time To Interactive of your app, if the test is checking app start for instance.
-Average FPS
--
-Frame Per Second. Your app should display 120 Frames Per Second to give an impression of fluidity. This number should be close to 120, otherwise it will seem laggy.
- 
-On Android, time during which the app draws nothing counts as on target, so a static screen reads the refresh rate. On iOS, samples taken while nothing is rendered carry no FPS value and are left out of the average.
-See
- 
-this video
- 
-for more details
-Average CPU usage
--
-An app might run at high frame rates, such as 60 FPS or higher, but might be using too much processing power, so it's important to check CPU usage.
- Depending on the device, this value can go up to 
-100% × number of cores
- 
-(400% on a 4-core device). On iOS the profiler reports the whole process, so it is not broken down per thread.
-High CPU Usage
--
-Impacted threads:
-High CPU usage by a single process can cause app unresponsiveness, even with low overall CPU usage. For instance, an overworked JS thread in a React Native app may lead to unresponsiveness despite maintaining 120 FPS.
-Average RAM usage
--
-If an app consumes a large amount of RAM (random-access memory), it can impact the overall performance of the device and drain the battery more quickly.
-It's worth noting that results might be higher than expected: on Android we measure RSS (not PSS), so memory shared with other processes is counted in full. On iOS the value is the process's physical footprint, as reported by the system monitor."
+exports[`lantern measure interactive it displays measures: Web app to choose an app in - 1. TEXT 1`] = `
+"Lantern
+Android · Pixel 7
+Which app do you want to measure?
+Lantern follows its frame rate, CPU and memory while you use it on the device.
+Search the apps, or type a bundle id
+Open on Pixel 7
+com.
+example
+Start measuring
+Installed
+com.
+other"
 `;
 
-exports[`lantern measure interactive it displays measures: Web app with no measures yet - 2. FULL 1`] = `"<div><div class="bg-light-charcoal h-full text-black"><header class="relative w-full bg-dark-charcoal text-white shadow-md"><div style="flex-direction: row; display: flex; align-items: center; padding: 10px;"><div class="flex flex-row items-center gap-1 text-neutral-300 pr-4" data-testid="platform-badge"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m17.6 9.48 1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52M7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25m10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25"></path></svg><span class="font-bold">Android</span></div><button class="text-sm font-medium px-4 py-2 rounded-sm bg-theme-color shadow-theme-color shadow-glow text-black  ">Auto-Detect</button><div style="padding-right: 5px; padding-left: 5px;"><div class="css-yepjqz"><div class="css-ci6nnc"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m17.6 9.48 1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52M7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25m10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25"></path></svg></div><div class="MuiAutocomplete-root MuiAutocomplete-hasClearIcon css-1tlcqt-MuiAutocomplete-root"><div class="MuiInputBase-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-adornedEnd MuiAutocomplete-inputRoot css-x2acil-MuiInputBase-root"><input autocomplete="off" id="bundle-id-picker" placeholder="Bundle id — type or pick an installed app" class="MuiInputBase-input MuiAutocomplete-input MuiAutocomplete-inputFocused css-yimnyd-MuiInputBase-input" aria-autocomplete="list" aria-expanded="false" autocapitalize="none" spellcheck="false" role="combobox" type="text" value="com.example"><div class="MuiAutocomplete-endAdornment css-1uhhrmm-MuiAutocomplete-endAdornment"><button class="MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeMedium MuiAutocomplete-clearIndicator css-37xmc3-MuiButtonBase-root-MuiIconButton-root-MuiAutocomplete-clearIndicator" tabindex="-1" type="button" aria-label="Clear" title="Clear"><svg class="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root" focusable="false" aria-hidden="true" viewBox="0 0 24 24" data-testid="CloseIcon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg></button></div></div></div></div></div><div class="flex flex-row gap-2"><button class="text-sm font-medium px-4 py-2 rounded-sm bg-theme-color shadow-theme-color shadow-glow text-black  flex items-center"><span class="mr-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg></span>Stop Measuring</button><button class="text-sm font-medium px-4 py-2 rounded-sm border border-neutral-500 text-white  flex items-center"><span class="mr-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"></path></svg></span>Reset</button></div></div></header><div class="flex flex-row w-full h-[calc(100%-50px)] overflow-y-hidden"><div class="overflow-auto w-full"><div class="flex flex-row items-center justify-between gap-6 pl-8 pr-6 py-2"><div class="flex flex-row flex-wrap items-center gap-x-3 gap-y-1"><span class="text-neutral-400 text-sm" data-testid="run-description">Android · Pixel 7 · 120 Hz</span></div><div class="relative shrink-0"><button type="button" id="report-menu-button" aria-haspopup="true" aria-label="Report menu" class="block p-2 rounded-full text-neutral-300 hover:bg-white/10"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"></path></svg></button></div></div><div class="flex flex-row overflow-x-scroll px-12 gap-12 w-full hide-scrollbar"><div class="ml-auto mr-auto"><div class="flex flex-col items-center p-6 bg-dark-charcoal border border-gray-800 rounded-lg w-[500px] shrink-0"><div class="flex flex-row items-center gap-2"><div class="rounded-full min-w-[12px] w-[12px] min-h-[12px]" style="background-color: var(--series-1);"></div><div class="text-neutral-300 text-center line-clamp-1">com.example</div></div><div class="min-h-8"></div><svg width="152" height="152" viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" stroke="white" stroke-opacity="0.1" stroke-width="20"></circle><path d="M 99.94345133595611 10.000017765287339 A 90 90 0 1 0 100 10" stroke-width="20"></path><text x="100" y="100" dominant-baseline="central" text-anchor="middle" aria-label="Score" class="text-center text-6xl font-semibold fill-white"></text></svg><div class="h-3"></div><div class="min-h-10 text-neutral-400 text-sm text-center text-balance" data-testid="lost-points"></div><div class="h-5"></div><div class="flex flex-col gap-2 w-full"><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Average Test Runtime</span><span class="text-neutral-300 whitespace-pre">-</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">Time taken to run the test.<br>Can be helpful to measure Time To Interactive of your app, if the test is checking app start for instance.</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Average FPS</span><span class="text-neutral-300 whitespace-pre">-</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">Frame Per Second. Your app should display 120 Frames Per Second to give an impression of fluidity. This number should be close to 120, otherwise it will seem laggy. <br>On Android, time during which the app draws nothing counts as on target, so a static screen reads the refresh rate. On iOS, samples taken while nothing is rendered carry no FPS value and are left out of the average.<br>See <a href="https://www.youtube.com/watch?v=CaMTIgxCSqU" target="_blank" rel="noreferrer">this video</a> for more details</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Average CPU usage</span><span class="text-neutral-300 whitespace-pre">-</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">An app might run at high frame rates, such as 60 FPS or higher, but might be using too much processing power, so it's important to check CPU usage.<br> Depending on the device, this value can go up to <code>100% × number of cores</code> (400% on a 4-core device). On iOS the profiler reports the whole process, so it is not broken down per thread.</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">High CPU Usage</span><span class="text-neutral-300 whitespace-pre">-</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm"><div class="mb-2"><p>Impacted threads:</p></div>High CPU usage by a single process can cause app unresponsiveness, even with low overall CPU usage. For instance, an overworked JS thread in a React Native app may lead to unresponsiveness despite maintaining 120 FPS.</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Average RAM usage</span><span class="text-neutral-300 whitespace-pre">-</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">If an app consumes a large amount of RAM (random-access memory), it can impact the overall performance of the device and drain the battery more quickly.<br>It's worth noting that results might be higher than expected: on Android we measure RSS (not PSS), so memory shared with other processes is counted in full. On iOS the value is the process's physical footprint, as reported by the system monitor.</div></div></div></div></div></div></div></div></div></div><div class="flex flex-col gap-1 max-w-4xl mx-auto px-8 pt-6 text-neutral-400 text-sm text-center text-balance"></div><div class="h-10"></div></div></div></div></div>"`;
+exports[`lantern measure interactive it displays measures: Web app to choose an app in - 2. FULL 1`] = `"<div><main class="page h-dvh overflow-y-auto"><div class="flex flex-wrap items-center gap-x-3 gap-y-1"><svg width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-accent"><path d="M6 8c0-7 10-7 10 0"></path><path d="M4 8h14l-1.5 14h-11z"></path><path d="M3 25h16"></path><path d="M11 12c2.4 2.6 2.2 5.6 0 6.4-2.2-.8-2.4-3.8 0-6.4z" fill="currentColor"></path></svg><span class="font-bold">Lantern</span><span class="text-dim" data-testid="device">Android · Pixel 7</span></div><div class="flex-1 flex flex-col gap-6 w-full max-w-180 min-h-120 mx-auto pt-[4vh]"><div class="flex flex-col gap-2"><h1 class="text-[clamp(1.5rem,2.7vw,2.375rem)] leading-[1.15] font-bold tracking-[-0.022em] text-balance wrap-anywhere">Which app do you want to measure?</h1><p class="text-dim text-[17px] text-pretty">Lantern follows its frame rate, CPU and memory while you use it on the device.</p></div><div class="flex flex-col min-h-0 border border-line rounded-xl bg-card overflow-hidden focus-within:border-dim/50"><label class="flex items-center gap-3 px-5 border-b border-line"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="shrink-0 text-dim"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"></path></svg><span class="sr-only">Search the apps, or type a bundle id</span><input role="combobox" aria-expanded="true" aria-controls="apps" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search, or type a bundle id" class="flex-1 min-w-0 py-3.5 bg-transparent text-[17px] outline-none placeholder:text-dim" value="" aria-activedescendant="app-com.example"></label><div class="min-h-0 overflow-y-auto px-2 pb-2"><div id="apps" role="listbox" aria-label="Apps"><div role="group" aria-label="Open on Pixel 7"><div aria-hidden="true" class="px-3 pt-3 pb-1.5 text-dim text-[13px]">Open on Pixel 7</div><div id="app-com.example" role="option" aria-label="com.example" aria-selected="true" class="flex items-center justify-between gap-4 min-h-11 px-3 py-1 rounded-lg cursor-pointer aria-selected:bg-line/70"><div class="flex-1 min-w-0 sm:flex sm:items-baseline sm:gap-4 leading-snug wrap-anywhere"><div class="min-w-0 font-medium"><span class="text-dim font-normal">com.</span>example</div></div><span aria-hidden="true" class="flex items-center gap-1 shrink-0 px-2 py-1.5 sm:pr-3.5 rounded-lg bg-accent text-page text-sm font-medium"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><span class="hidden sm:inline">Start measuring</span></span></div></div><div role="group" aria-label="Installed"><div aria-hidden="true" class="px-3 pt-3 pb-1.5 text-dim text-[13px]">Installed</div><div id="app-com.other" role="option" aria-label="com.other" aria-selected="false" class="flex items-center justify-between gap-4 min-h-11 px-3 py-1 rounded-lg cursor-pointer aria-selected:bg-line/70"><div class="flex-1 min-w-0 sm:flex sm:items-baseline sm:gap-4 leading-snug wrap-anywhere"><div class="min-w-0 font-medium"><span class="text-dim font-normal">com.</span>other</div></div></div></div></div></div></div></div></main></div>"`;
 
-exports[`lantern measure interactive it displays measures: Web app with measures and threads opened - 1. TEXT 1`] = `
-"Android
-Auto-Detect
-Stop Measuring
-Reset
-Android · Pixel 7 · 120 Hz · 1 iteration
+exports[`lantern measure interactive it displays measures: Web app with no measures yet - 1. TEXT 1`] = `
+"Waiting for
+ 
 com.example
+Stop measuring
+Waiting for com.example
+Open it on Pixel 7 if it is not open yet. The first measures show up here a few seconds later."
+`;
+
+exports[`lantern measure interactive it displays measures: Web app with no measures yet - 2. FULL 1`] = `"<div><div class="flex flex-col h-dvh"><header class="border-b border-line bg-card"><div class="page-width flex flex-wrap items-center gap-2.5 min-h-15 py-2.5 text-[15px]"><p class="flex-1 flex items-center gap-3 min-w-0"><span class="shrink-0 size-2.5 rounded-full bg-accent motion-safe:animate-pulse"></span><span class="wrap-anywhere"><span class="text-dim">Waiting for</span> <span class="font-semibold">com.<wbr>example</span></span></p><button class="text-sm font-medium px-4 py-2 rounded-lg bg-accent text-page   flex items-center"><span class="mr-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg></span>Stop measuring</button></div></header><div class="flex-1 min-h-0 overflow-y-auto"><main class="page"><div class="w-full max-w-180 mx-auto pt-[14vh]"><div class="flex flex-col gap-2"><h1 class="text-[clamp(1.5rem,2.7vw,2.375rem)] leading-[1.15] font-bold tracking-[-0.022em] text-balance wrap-anywhere">Waiting for com.<wbr>example</h1><p class="text-dim text-[17px] text-pretty">Open it on Pixel 7 if it is not open yet. The first measures show up here a few seconds later.</p></div></div></main></div></div></div>"`;
+
+exports[`lantern measure interactive it displays measures: Web app with measures - 1. TEXT 1`] = `
+"Measuring
+ 
+com.example
+Stop measuring
+Android · Pixel 7 · 120 Hz · 1 iteration
+Copy summary
+Download data
+Score
 47
 48 points lost to a locked thread (RN JS Thread), 5 to CPU usage
-Average Test Runtime
-1000 ms
-Time taken to run the test.
-Can be helpful to measure Time To Interactive of your app, if the test is checking app start for instance.
-Average FPS
-120 FPS
-Frame Per Second. Your app should display 120 Frames Per Second to give an impression of fluidity. This number should be close to 120, otherwise it will seem laggy.
- 
-On Android, time during which the app draws nothing counts as on target, so a static screen reads the refresh rate. On iOS, samples taken while nothing is rendered carry no FPS value and are left out of the average.
-See
- 
-this video
- 
-for more details
-Lowest FPS
-120 FPS
-The lowest FPS sample of the run: the worst half second. With several iterations, the average of each iteration's lowest sample.
-Average CPU usage
-83 %
-An app might run at high frame rates, such as 60 FPS or higher, but might be using too much processing power, so it's important to check CPU usage.
- Depending on the device, this value can go up to 
-100% × number of cores
- 
-(400% on a 4-core device). On iOS the profiler reports the whole process, so it is not broken down per thread.
-High CPU Usage
-0.5 s
-Impacted threads:
-- 
-RN JS Thread
- for
- 
+Thread locked
+above 90% CPU
 0.5
 s
-High CPU usage by a single process can cause app unresponsiveness, even with low overall CPU usage. For instance, an overworked JS thread in a React Native app may lead to unresponsiveness despite maintaining 120 FPS.
-Average RAM usage
-375.8 MB
-If an app consumes a large amount of RAM (random-access memory), it can impact the overall performance of the device and drain the battery more quickly.
-It's worth noting that results might be higher than expected: on Android we measure RSS (not PSS), so memory shared with other processes is counted in full. On iOS the value is the process's physical footprint, as reported by the system monitor.
-Peak RAM usage
-375.8 MB
-The highest RAM sample of the run. An average hides a memory that keeps growing; the peak is what the system sees when it decides whether to kill the app. With several iterations, the average of each iteration's peak.
-The score averages CPU usage and frame rate, then takes off the share of time a thread is locked above 90% CPU.
-Frame rate (FPS)
-{
-  "chart": {
-    "animations": {
-      "enabled": true,
-      "easing": "linear",
-      "dynamicAnimation": {
-        "speed": 500
-      }
-    },
-    "zoom": {
-      "enabled": false
-    },
-    "toolbar": {
-      "show": false
-    },
-    "events": {}
-  },
-  "dataLabels": {
-    "enabled": false
-  },
-  "stroke": {
-    "curve": "smooth",
-    "width": 2
-  },
-  "xaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "type": "numeric"
-  },
-  "yaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "min": 0
-  },
-  "colors": [
-    "var(--series-1)",
-    "var(--series-2)",
-    "var(--series-3)",
-    "var(--series-4)",
-    "var(--series-5)",
-    "var(--series-6)",
-    "var(--series-7)",
-    "var(--series-8)"
-  ],
-  "legend": {
-    "labels": {
-      "colors": "#FFFFFF99"
-    }
-  },
-  "grid": {
-    "borderColor": "#FFFFFF33",
-    "strokeDashArray": 3
-  },
-  "annotations": {
-    "yaxis": [
-      {
-        "y": 114,
-        "y2": 120,
-        "borderColor": "#158000",
-        "fillColor": "#158000",
-        "opacity": 0.2,
-        "label": {
-          "borderColor": "#158000",
-          "style": {
-            "color": "#fff",
-            "background": "#158000"
-          },
-          "text": "Safe Zone"
-        }
-      }
-    ]
-  },
-  "tooltip": {
-    "x": {}
-  }
-}
-[
-  {
-    "name": "com.example",
-    "data": [
-      {
-        "x": 0,
-        "y": 120
-      },
-      {
-        "x": 500,
-        "y": 120
-      }
-    ]
-  }
-]
-Total CPU Usage (%)
-{
-  "chart": {
-    "animations": {
-      "enabled": true,
-      "easing": "linear",
-      "dynamicAnimation": {
-        "speed": 500
-      }
-    },
-    "zoom": {
-      "enabled": false
-    },
-    "toolbar": {
-      "show": false
-    },
-    "events": {}
-  },
-  "dataLabels": {
-    "enabled": false
-  },
-  "stroke": {
-    "curve": "smooth",
-    "width": 2
-  },
-  "xaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "type": "numeric"
-  },
-  "yaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "min": 0
-  },
-  "colors": [
-    "var(--series-1)",
-    "var(--series-2)",
-    "var(--series-3)",
-    "var(--series-4)",
-    "var(--series-5)",
-    "var(--series-6)",
-    "var(--series-7)",
-    "var(--series-8)"
-  ],
-  "legend": {
-    "labels": {
-      "colors": "#FFFFFF99"
-    }
-  },
-  "grid": {
-    "borderColor": "#FFFFFF33",
-    "strokeDashArray": 3
-  },
-  "annotations": {
-    "yaxis": [
-      {
-        "y": 300,
-        "y2": 1000,
-        "borderColor": "#E62E2E",
-        "fillColor": "#E62E2E",
-        "opacity": 0.2,
-        "label": {
-          "borderColor": "#E62E2E",
-          "style": {
-            "color": "#fff",
-            "background": "#E62E2E"
-          },
-          "text": "Danger Zone"
-        }
-      }
-    ]
-  },
-  "tooltip": {
-    "x": {}
-  }
-}
-[
-  {
-    "name": "com.example",
-    "data": [
-      {
-        "x": 0,
-        "y": 166
-      },
-      {
-        "x": 500,
-        "y": 0
-      }
-    ]
-  }
-]
-RN JS Thread CPU Usage (%)
-{
-  "chart": {
-    "animations": {
-      "enabled": true,
-      "easing": "linear",
-      "dynamicAnimation": {
-        "speed": 500
-      }
-    },
-    "zoom": {
-      "enabled": false
-    },
-    "toolbar": {
-      "show": false
-    },
-    "events": {}
-  },
-  "dataLabels": {
-    "enabled": false
-  },
-  "stroke": {
-    "curve": "smooth",
-    "width": 2
-  },
-  "xaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "type": "numeric"
-  },
-  "yaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "min": 0,
-    "max": 100
-  },
-  "colors": [
-    "var(--series-1)",
-    "var(--series-2)",
-    "var(--series-3)",
-    "var(--series-4)",
-    "var(--series-5)",
-    "var(--series-6)",
-    "var(--series-7)",
-    "var(--series-8)"
-  ],
-  "legend": {
-    "labels": {
-      "colors": "#FFFFFF99"
-    },
-    "showForSingleSeries": true
-  },
-  "grid": {
-    "borderColor": "#FFFFFF33",
-    "strokeDashArray": 3
-  },
-  "annotations": {
-    "yaxis": [
-      {
-        "y": 90,
-        "y2": 100,
-        "borderColor": "#E62E2E",
-        "fillColor": "#E62E2E",
-        "opacity": 0.2,
-        "label": {
-          "borderColor": "#E62E2E",
-          "style": {
-            "color": "#fff",
-            "background": "#E62E2E"
-          },
-          "text": "Danger Zone"
-        }
-      }
-    ]
-  },
-  "tooltip": {
-    "x": {}
-  }
-}
-[
-  {
-    "name": "RN JS Thread",
-    "data": [
-      {
-        "x": 0,
-        "y": 100
-      },
-      {
-        "x": 500,
-        "y": 0
-      }
-    ]
-  }
-]
-Other threads
-Thread
-Average CPU Usage (%)
-sorted descending
-Current CPU Usage (%)
+Average CPU
+83.0
+%
+Average FPS
+120.0
+Lowest FPS
+120.0
+Average RAM
+376
+MB
+Peak RAM
+376
+MB
+Test runtime
+1.00
+s
+Timeline
 RN JS Thread
-50
+% of one core
+locked above 90
+100
 0
+Result
+At 0.5 s
+Longest lock
 com.example
-24
 0
+0.5 s
+ 
+at 0.0 s
+Frame rate
+FPS
+smooth above 114
+120
+100
+Result
+At 0.5 s
+Lowest
+com.example
+120
+120
+ 
+at 0.0 s
+CPU usage
+% of one core, all threads together
+200
+0
+Result
+At 0.5 s
+Highest
+com.example
+0
+166
+ 
+at 0.0 s
+Memory
+MB
+400
+300
+Result
+At 0.5 s
+Highest
+com.example
+376
+376
+ 
+at 0.0 s
+0 s
+0.5 s
+0.5 s
+Busiest threads
+Pick a thread to see it in the timeline
+Thread
+Average, % of one core
+ 
+↓
+At 0.5 s
+ 
+↓
+RN JS Thread
+50.0
+0.0
+com.example
+24.0
+0.0
 RenderThread
-3
-0
+3.0
+0.0
 OkHttp Dispatch (2)
-2
-0
+2.0
+0.0
 Jit thread pool
-1
-0
-OkHttp Dispatch
-1
-0
-mali-cmar-backe
-1
-0
-RN Bridge Thread
-1
-0
-Signal Catcher
-0
-0
-perfetto_hprof_
-0
-0
-ADB-JDWP Connec
-0
-0
-HeapTaskDaemon
-0
-0
-ReferenceQueueD
-0
-0
-FinalizerDaemon
-0
-0
-FinalizerWatchd
-0
-0
-Binder #1
-0
-0
-Binder #2
-0
-0
-Binder #3
-0
-0
-Profile Saver
-0
-0
-queued-work-loo
-0
-0
-AsyncTask #1
-0
-0
-FlipperEventBas
-0
-0
-FlipperConnecti
-0
-0
-HybridData Dest
-0
-0
-FutureTimekeepr
-0
-0
-mali-mem-purge
-0
-0
-mali-utility-wo
-0
-0
-mali-utility-wo (2)
-0
-0
-mali-utility-wo (3)
-0
-0
-mali-utility-wo (4)
-0
-0
-queued-work-loo (2)
-0
-0
-BMScavenger
-0
-0
-hwuiTask0
-0
-0
-hwuiTask1
-0
-0
-Binder #2 (2)
-0
-0
-CookieMonsterCl
-0
-0
-CookieMonsterBa
-0
-0
-alhost:8097/...
-0
-0
-OkHttp TaskRunn
-0
-0
-Binder #4
-0
-0
-queued-work-loo (3)
-0
-0
-Binder #5
-0
-0
-JITWorker
-0
-0
-RAM Usage (MB)
-{
-  "chart": {
-    "animations": {
-      "enabled": true,
-      "easing": "linear",
-      "dynamicAnimation": {
-        "speed": 500
-      }
-    },
-    "zoom": {
-      "enabled": false
-    },
-    "toolbar": {
-      "show": false
-    },
-    "events": {}
-  },
-  "dataLabels": {
-    "enabled": false
-  },
-  "stroke": {
-    "curve": "smooth",
-    "width": 2
-  },
-  "xaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "type": "numeric"
-  },
-  "yaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "min": 0
-  },
-  "colors": [
-    "var(--series-1)",
-    "var(--series-2)",
-    "var(--series-3)",
-    "var(--series-4)",
-    "var(--series-5)",
-    "var(--series-6)",
-    "var(--series-7)",
-    "var(--series-8)"
-  ],
-  "legend": {
-    "labels": {
-      "colors": "#FFFFFF99"
-    }
-  },
-  "grid": {
-    "borderColor": "#FFFFFF33",
-    "strokeDashArray": 3
-  },
-  "annotations": {},
-  "tooltip": {
-    "x": {}
-  }
-}
-[
-  {
-    "name": "com.example",
-    "data": [
-      {
-        "x": 0,
-        "y": 376
-      },
-      {
-        "x": 500,
-        "y": 376
-      }
-    ]
-  }
-]"
+1.0
+0.0
+Show all 43 threads"
 `;
 
-exports[`lantern measure interactive it displays measures: Web app with measures and threads opened - 2. FULL 1`] = `
-"<div><div class="bg-light-charcoal h-full text-black"><header class="relative w-full bg-dark-charcoal text-white shadow-md"><div style="flex-direction: row; display: flex; align-items: center; padding: 10px;"><div class="flex flex-row items-center gap-1 text-neutral-300 pr-4" data-testid="platform-badge"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m17.6 9.48 1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52M7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25m10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25"></path></svg><span class="font-bold">Android</span></div><button class="text-sm font-medium px-4 py-2 rounded-sm bg-theme-color shadow-theme-color shadow-glow text-black  ">Auto-Detect</button><div style="padding-right: 5px; padding-left: 5px;"><div class="css-yepjqz"><div class="css-ci6nnc"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m17.6 9.48 1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52M7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25m10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25"></path></svg></div><div class="MuiAutocomplete-root MuiAutocomplete-hasClearIcon css-1tlcqt-MuiAutocomplete-root"><div class="MuiInputBase-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-adornedEnd MuiAutocomplete-inputRoot css-x2acil-MuiInputBase-root"><input autocomplete="off" id="bundle-id-picker" placeholder="Bundle id — type or pick an installed app" class="MuiInputBase-input MuiAutocomplete-input MuiAutocomplete-inputFocused css-yimnyd-MuiInputBase-input" aria-autocomplete="list" aria-expanded="false" autocapitalize="none" spellcheck="false" role="combobox" type="text" value="com.example"><div class="MuiAutocomplete-endAdornment css-1uhhrmm-MuiAutocomplete-endAdornment"><button class="MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeMedium MuiAutocomplete-clearIndicator css-37xmc3-MuiButtonBase-root-MuiIconButton-root-MuiAutocomplete-clearIndicator" tabindex="-1" type="button" aria-label="Clear" title="Clear"><svg class="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root" focusable="false" aria-hidden="true" viewBox="0 0 24 24" data-testid="CloseIcon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg></button></div></div></div></div></div><div class="flex flex-row gap-2"><button class="text-sm font-medium px-4 py-2 rounded-sm bg-theme-color shadow-theme-color shadow-glow text-black  flex items-center"><span class="mr-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg></span>Stop Measuring</button><button class="text-sm font-medium px-4 py-2 rounded-sm border border-neutral-500 text-white  flex items-center"><span class="mr-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"></path></svg></span>Reset</button></div></div></header><div class="flex flex-row w-full h-[calc(100%-50px)] overflow-y-hidden"><div class="overflow-auto w-full"><div class="flex flex-row items-center justify-between gap-6 pl-8 pr-6 py-2"><div class="flex flex-row flex-wrap items-center gap-x-3 gap-y-1"><span class="text-neutral-400 text-sm" data-testid="run-description">Android · Pixel 7 · 120 Hz · 1 iteration</span></div><div class="relative shrink-0"><button type="button" id="report-menu-button" aria-haspopup="true" aria-label="Report menu" class="block p-2 rounded-full text-neutral-300 hover:bg-white/10"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"></path></svg></button></div></div><div class="flex flex-row overflow-x-scroll px-12 gap-12 w-full hide-scrollbar"><div class="ml-auto mr-auto"><div class="flex flex-col items-center p-6 bg-dark-charcoal border border-gray-800 rounded-lg w-[500px] shrink-0"><div class="flex flex-row items-center gap-2"><div class="rounded-full min-w-[12px] w-[12px] min-h-[12px]" style="background-color: var(--series-1);"></div><div class="text-neutral-300 text-center line-clamp-1">com.example</div></div><div class="min-h-8"></div><svg width="152" height="152" viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="90" stroke="white" stroke-opacity="0.1" stroke-width="20"></circle><path d="M 116.8643183127152 188.405852565582 A 90 90 0 0 0 100 10" stroke-width="20" class="stroke-error"></path><text x="100" y="100" dominant-baseline="central" text-anchor="middle" aria-label="Score" class="text-center text-6xl font-semibold fill-white">47</text></svg><div class="h-3"></div><div class="min-h-10 text-neutral-400 text-sm text-center text-balance" data-testid="lost-points">48 points lost to a locked thread (RN JS Thread), 5 to CPU usage</div><div class="h-5"></div><div class="flex flex-col gap-2 w-full"><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Average Test Runtime</span><span class="text-neutral-300 whitespace-pre">1000 ms</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">Time taken to run the test.<br>Can be helpful to measure Time To Interactive of your app, if the test is checking app start for instance.</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Average FPS</span><span class="text-neutral-300 whitespace-pre">120 FPS</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">Frame Per Second. Your app should display 120 Frames Per Second to give an impression of fluidity. This number should be close to 120, otherwise it will seem laggy. <br>On Android, time during which the app draws nothing counts as on target, so a static screen reads the refresh rate. On iOS, samples taken while nothing is rendered carry no FPS value and are left out of the average.<br>See <a href="https://www.youtube.com/watch?v=CaMTIgxCSqU" target="_blank" rel="noreferrer">this video</a> for more details</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Lowest FPS</span><span class="text-neutral-300 whitespace-pre">120 FPS</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">The lowest FPS sample of the run: the worst half second. With several iterations, the average of each iteration's lowest sample.</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Average CPU usage</span><span class="text-neutral-300 whitespace-pre">83 %</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">An app might run at high frame rates, such as 60 FPS or higher, but might be using too much processing power, so it's important to check CPU usage.<br> Depending on the device, this value can go up to <code>100% × number of cores</code> (400% on a 4-core device). On iOS the profiler reports the whole process, so it is not broken down per thread.</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">High CPU Usage</span><span class="text-neutral-300 whitespace-pre">0.5 s</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm"><div class="mb-2"><p>Impacted threads:</p><p class="whitespace-pre">- RN JS Thread for 0.5s</p></div>High CPU usage by a single process can cause app unresponsiveness, even with low overall CPU usage. For instance, an overworked JS thread in a React Native app may lead to unresponsiveness despite maintaining 120 FPS.</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Average RAM usage</span><span class="text-neutral-300 whitespace-pre">375.8 MB</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">If an app consumes a large amount of RAM (random-access memory), it can impact the overall performance of the device and drain the battery more quickly.<br>It's worth noting that results might be higher than expected: on Android we measure RSS (not PSS), so memory shared with other processes is counted in full. On iOS the value is the process's physical footprint, as reported by the system monitor.</div></div></div></div></div></div><div class="w-full border rounded-lg border-gray-800"><div><button type="button" aria-expanded="false" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-6"><span class="flex-1"><span class="flex flex-row items-baseline mr-2"><span class="grow text-neutral-300">Peak RAM usage</span><span class="text-neutral-300 whitespace-pre">375.8 MB</span></span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-0 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[0fr]" inert=""><div class="overflow-hidden"><div class="pb-4 px-6"><div class="text-neutral-400 text-sm">The highest RAM sample of the run. An average hides a memory that keeps growing; the peak is what the system sees when it decides whether to kill the app. With several iterations, the average of each iteration's peak.</div></div></div></div></div></div></div></div></div></div><div class="flex flex-col gap-1 max-w-4xl mx-auto px-8 pt-6 text-neutral-400 text-sm text-center text-balance"><p>The score averages CPU usage and frame rate, then takes off the share of time a thread is locked above 90% CPU.</p></div><div class="h-10"></div><div class="mx-8 p-6 bg-dark-charcoal border border-gray-800 rounded-lg"><div class="mb-[5px] ml-[10px] text-2xl text-white flex flex-row font-medium">Frame rate (FPS)</div><div class="ApexChartsMock">{
-  "chart": {
-    "animations": {
-      "enabled": true,
-      "easing": "linear",
-      "dynamicAnimation": {
-        "speed": 500
-      }
-    },
-    "zoom": {
-      "enabled": false
-    },
-    "toolbar": {
-      "show": false
-    },
-    "events": {}
-  },
-  "dataLabels": {
-    "enabled": false
-  },
-  "stroke": {
-    "curve": "smooth",
-    "width": 2
-  },
-  "xaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "type": "numeric"
-  },
-  "yaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "min": 0
-  },
-  "colors": [
-    "var(--series-1)",
-    "var(--series-2)",
-    "var(--series-3)",
-    "var(--series-4)",
-    "var(--series-5)",
-    "var(--series-6)",
-    "var(--series-7)",
-    "var(--series-8)"
-  ],
-  "legend": {
-    "labels": {
-      "colors": "#FFFFFF99"
-    }
-  },
-  "grid": {
-    "borderColor": "#FFFFFF33",
-    "strokeDashArray": 3
-  },
-  "annotations": {
-    "yaxis": [
-      {
-        "y": 114,
-        "y2": 120,
-        "borderColor": "#158000",
-        "fillColor": "#158000",
-        "opacity": 0.2,
-        "label": {
-          "borderColor": "#158000",
-          "style": {
-            "color": "#fff",
-            "background": "#158000"
-          },
-          "text": "Safe Zone"
-        }
-      }
-    ]
-  },
-  "tooltip": {
-    "x": {}
-  }
-}[
-  {
-    "name": "com.example",
-    "data": [
-      {
-        "x": 0,
-        "y": 120
-      },
-      {
-        "x": 500,
-        "y": 120
-      }
-    ]
-  }
-]</div></div><div class="h-10"></div><div class="mx-8 p-6 bg-dark-charcoal border border-gray-800 rounded-lg"><div class="mb-[5px] ml-[10px] text-2xl text-white flex flex-row font-medium">Total CPU Usage (%)</div><div class="ApexChartsMock">{
-  "chart": {
-    "animations": {
-      "enabled": true,
-      "easing": "linear",
-      "dynamicAnimation": {
-        "speed": 500
-      }
-    },
-    "zoom": {
-      "enabled": false
-    },
-    "toolbar": {
-      "show": false
-    },
-    "events": {}
-  },
-  "dataLabels": {
-    "enabled": false
-  },
-  "stroke": {
-    "curve": "smooth",
-    "width": 2
-  },
-  "xaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "type": "numeric"
-  },
-  "yaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "min": 0
-  },
-  "colors": [
-    "var(--series-1)",
-    "var(--series-2)",
-    "var(--series-3)",
-    "var(--series-4)",
-    "var(--series-5)",
-    "var(--series-6)",
-    "var(--series-7)",
-    "var(--series-8)"
-  ],
-  "legend": {
-    "labels": {
-      "colors": "#FFFFFF99"
-    }
-  },
-  "grid": {
-    "borderColor": "#FFFFFF33",
-    "strokeDashArray": 3
-  },
-  "annotations": {
-    "yaxis": [
-      {
-        "y": 300,
-        "y2": 1000,
-        "borderColor": "#E62E2E",
-        "fillColor": "#E62E2E",
-        "opacity": 0.2,
-        "label": {
-          "borderColor": "#E62E2E",
-          "style": {
-            "color": "#fff",
-            "background": "#E62E2E"
-          },
-          "text": "Danger Zone"
-        }
-      }
-    ]
-  },
-  "tooltip": {
-    "x": {}
-  }
-}[
-  {
-    "name": "com.example",
-    "data": [
-      {
-        "x": 0,
-        "y": 166
-      },
-      {
-        "x": 500,
-        "y": 0
-      }
-    ]
-  }
-]</div><div class="mb-[5px] ml-[10px] text-2xl text-white flex flex-row font-medium"><div class="flex flex-row align-center"><div class="mr-3 flex items-center"><svg width="30" height="30" viewBox="-11.5 -10.23174 23 20.46348" xmlns="http://www.w3.org/2000/svg"><circle fill="#61dafb" r="2.05"></circle><g fill="none" stroke="#61dafb"><ellipse rx="11" ry="4.2"></ellipse><ellipse rx="11" ry="4.2" transform="matrix(.5 .8660254 -.8660254 .5 0 0)"></ellipse><ellipse rx="11" ry="4.2" transform="matrix(-.5 .8660254 -.8660254 -.5 0 0)"></ellipse></g></svg></div>RN JS Thread CPU Usage (%)</div></div><div class="ApexChartsMock">{
-  "chart": {
-    "animations": {
-      "enabled": true,
-      "easing": "linear",
-      "dynamicAnimation": {
-        "speed": 500
-      }
-    },
-    "zoom": {
-      "enabled": false
-    },
-    "toolbar": {
-      "show": false
-    },
-    "events": {}
-  },
-  "dataLabels": {
-    "enabled": false
-  },
-  "stroke": {
-    "curve": "smooth",
-    "width": 2
-  },
-  "xaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "type": "numeric"
-  },
-  "yaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "min": 0,
-    "max": 100
-  },
-  "colors": [
-    "var(--series-1)",
-    "var(--series-2)",
-    "var(--series-3)",
-    "var(--series-4)",
-    "var(--series-5)",
-    "var(--series-6)",
-    "var(--series-7)",
-    "var(--series-8)"
-  ],
-  "legend": {
-    "labels": {
-      "colors": "#FFFFFF99"
-    },
-    "showForSingleSeries": true
-  },
-  "grid": {
-    "borderColor": "#FFFFFF33",
-    "strokeDashArray": 3
-  },
-  "annotations": {
-    "yaxis": [
-      {
-        "y": 90,
-        "y2": 100,
-        "borderColor": "#E62E2E",
-        "fillColor": "#E62E2E",
-        "opacity": 0.2,
-        "label": {
-          "borderColor": "#E62E2E",
-          "style": {
-            "color": "#fff",
-            "background": "#E62E2E"
-          },
-          "text": "Danger Zone"
-        }
-      }
-    ]
-  },
-  "tooltip": {
-    "x": {}
-  }
-}[
-  {
-    "name": "RN JS Thread",
-    "data": [
-      {
-        "x": 0,
-        "y": 100
-      },
-      {
-        "x": 500,
-        "y": 0
-      }
-    ]
-  }
-]</div><div class="border rounded-lg border-gray-800"><button type="button" aria-expanded="true" class="flex flex-row w-full items-center py-4 rounded-lg text-left cursor-pointer focus-visible:-outline-offset-2 px-4"><span class="flex-1"><span class="text-neutral-200 text-xl">Other threads</span></span><svg width="24" height="24" fill="none" viewBox="0 0 24 24" class="rotate-180 shrink-0 transition-transform ease-linear"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button><div class="grid transition-[grid-template-rows] duration-300 grid-rows-[1fr]"><div class="overflow-hidden"><div class="pb-4 px-4"><div class="max-h-[400px] overflow-auto"><table class="w-full border-collapse"><thead><tr><th class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm sticky top-0 bg-dark-charcoal w-12"></th><th scope="col" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm sticky top-0 bg-dark-charcoal text-left px-0"><button type="button" class="group inline-flex items-center text-white" style="font-weight: 400;">Thread<svg width="18" height="18" fill="none" viewBox="0 0 24 24" class="ml-1 transition-transform rotate-180 opacity-0 group-hover:opacity-50"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button></th><th scope="col" aria-sort="descending" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm sticky top-0 bg-dark-charcoal text-right "><button type="button" class="group inline-flex items-center text-white" style="font-weight: 700;">Average CPU Usage (%)<svg width="18" height="18" fill="none" viewBox="0 0 24 24" class="ml-1 transition-transform  opacity-100"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg><span class="sr-only">sorted descending</span></button></th><th scope="col" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm sticky top-0 bg-dark-charcoal text-right "><button type="button" class="group inline-flex items-center text-white" style="font-weight: 400;">Current CPU Usage (%)<svg width="18" height="18" fill="none" viewBox="0 0 24 24" class="ml-1 transition-transform rotate-180 opacity-0 group-hover:opacity-50"><path class="stroke-white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m8.5 10 4 4 4-4"></path></svg></button></th></tr></thead><tbody><tr role="checkbox" aria-checked="true" tabindex="-1" class="cursor-pointer hover:bg-white/5 bg-white/10"><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-0" class="accent-theme-color" type="checkbox" checked=""></td><th scope="row" id="enhanced-table-checkbox-0" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">RN JS Thread</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">50</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-1" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-1" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">com.example</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">24</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-2" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-2" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">RenderThread</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">3</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-3" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-3" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">OkHttp Dispatch (2)</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">2</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-4" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-4" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Jit thread pool</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">1</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-5" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-5" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">OkHttp Dispatch</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">1</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-6" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-6" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">mali-cmar-backe</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">1</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-7" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-7" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">RN Bridge Thread</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">1</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-8" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-8" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Signal Catcher</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-9" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-9" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">perfetto_hprof_</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-10" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-10" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">ADB-JDWP Connec</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-11" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-11" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">HeapTaskDaemon</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-12" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-12" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">ReferenceQueueD</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-13" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-13" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">FinalizerDaemon</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-14" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-14" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">FinalizerWatchd</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-15" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-15" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Binder #1</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-16" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-16" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Binder #2</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-17" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-17" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Binder #3</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-18" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-18" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Profile Saver</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-19" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-19" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">queued-work-loo</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-20" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-20" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">AsyncTask #1</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-21" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-21" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">FlipperEventBas</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-22" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-22" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">FlipperConnecti</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-23" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-23" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">HybridData Dest</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-24" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-24" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">FutureTimekeepr</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-25" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-25" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">mali-mem-purge</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-26" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-26" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">mali-utility-wo</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-27" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-27" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">mali-utility-wo (2)</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-28" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-28" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">mali-utility-wo (3)</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-29" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-29" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">mali-utility-wo (4)</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-30" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-30" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">queued-work-loo (2)</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-31" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-31" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">BMScavenger</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-32" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-32" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">hwuiTask0</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-33" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-33" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">hwuiTask1</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-34" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-34" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Binder #2 (2)</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-35" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-35" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">CookieMonsterCl</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-36" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-36" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">CookieMonsterBa</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-37" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-37" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">alhost:8097/...</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-38" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-38" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">OkHttp TaskRunn</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-39" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-39" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Binder #4</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-40" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-40" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">queued-work-loo (3)</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-41" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-41" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">Binder #5</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr><tr role="checkbox" aria-checked="false" tabindex="-1" class="cursor-pointer hover:bg-white/5 "><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-center"><input aria-labelledby="enhanced-table-checkbox-42" class="accent-theme-color" type="checkbox"></td><th scope="row" id="enhanced-table-checkbox-42" class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm px-0 text-left font-normal">JITWorker</th><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td><td class="text-neutral-300 border-b border-neutral-500 px-2 py-1.5 text-sm text-right">0</td></tr></tbody></table></div></div></div></div></div></div><div class="h-10"></div><div class="mx-8 p-6 bg-dark-charcoal border border-gray-800 rounded-lg"><div class="mb-[5px] ml-[10px] text-2xl text-white flex flex-row font-medium">RAM Usage (MB)</div><div class="ApexChartsMock">{
-  "chart": {
-    "animations": {
-      "enabled": true,
-      "easing": "linear",
-      "dynamicAnimation": {
-        "speed": 500
-      }
-    },
-    "zoom": {
-      "enabled": false
-    },
-    "toolbar": {
-      "show": false
-    },
-    "events": {}
-  },
-  "dataLabels": {
-    "enabled": false
-  },
-  "stroke": {
-    "curve": "smooth",
-    "width": 2
-  },
-  "xaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "type": "numeric"
-  },
-  "yaxis": {
-    "labels": {
-      "style": {
-        "colors": "#FFFFFF99"
-      }
-    },
-    "min": 0
-  },
-  "colors": [
-    "var(--series-1)",
-    "var(--series-2)",
-    "var(--series-3)",
-    "var(--series-4)",
-    "var(--series-5)",
-    "var(--series-6)",
-    "var(--series-7)",
-    "var(--series-8)"
-  ],
-  "legend": {
-    "labels": {
-      "colors": "#FFFFFF99"
-    }
-  },
-  "grid": {
-    "borderColor": "#FFFFFF33",
-    "strokeDashArray": 3
-  },
-  "annotations": {},
-  "tooltip": {
-    "x": {}
-  }
-}[
-  {
-    "name": "com.example",
-    "data": [
-      {
-        "x": 0,
-        "y": 376
-      },
-      {
-        "x": 500,
-        "y": 376
-      }
-    ]
-  }
-]</div></div><div class="h-10"></div></div></div></div></div>"
-`;
+exports[`lantern measure interactive it displays measures: Web app with measures - 2. FULL 1`] = `"<div><div class="flex flex-col h-dvh"><header class="border-b border-line bg-card"><div class="page-width flex flex-wrap items-center gap-2.5 min-h-15 py-2.5 text-[15px]"><p class="flex-1 flex items-center gap-3 min-w-0"><span class="shrink-0 size-2.5 rounded-full bg-accent motion-safe:animate-pulse"></span><span class="wrap-anywhere"><span class="text-dim">Measuring</span> <span class="font-semibold">com.<wbr>example</span></span></p><button class="text-sm font-medium px-4 py-2 rounded-lg bg-accent text-page   flex items-center"><span class="mr-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg></span>Stop measuring</button></div></header><div class="flex-1 min-h-0 overflow-y-auto"><main class="page"><header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><div class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="text-dim" data-testid="run-description">Android · Pixel 7 · 120 Hz · 1 iteration</span></div><div class="flex flex-wrap gap-2.5"><button type="button" class="px-3 py-1.5 border border-line rounded-lg bg-card text-sm whitespace-nowrap hover:border-dim"><span aria-live="polite">Copy summary</span></button><button type="button" class="px-3 py-1.5 border border-line rounded-lg bg-card text-sm whitespace-nowrap hover:border-dim">Download data</button></div></header><section aria-label="Results" class="@container/results min-w-0 px-4 py-5 sm:px-5.5 bg-card border border-line rounded-xl"><div class="single-result" style="--metric-count: 7;"><dl class="single-result-score"><dt class="text-dim text-sm"><button type="button" aria-expanded="false" class="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink">Score</button></dt><dd><div class="results-score"><div><div data-testid="score" class="text-[2.875rem] leading-none font-bold tracking-[-0.035em] tabular-nums">47</div></div><div class="flex-1 min-w-0 flex flex-col gap-2"><div aria-hidden="true" class="flex gap-0.5 h-2 rounded overflow-hidden bg-line"><span style="width: 47%; background-color: var(--series-1);"></span><span class="min-w-0.5" style="flex-grow: 48; flex-basis: 0px; background-color: var(--lost-1);"></span><span class="min-w-0.5" style="flex-grow: 5; flex-basis: 0px; background-color: var(--lost-2);"></span></div><p data-testid="lost-points" class="text-dim text-[13px] leading-snug">48 points lost to a locked thread (RN JS Thread), 5 to CPU usage</p></div></div></dd></dl><dl><dt class="text-dim text-sm"><button type="button" aria-expanded="false" class="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink">Thread locked</button><div class="text-xs">above 90% CPU</div></dt><dd><div class="results-value"><span class="text-[1.1875rem] font-semibold tabular-nums tracking-tight whitespace-nowrap">0.5<small class="ml-0.5 text-[13px] font-normal tracking-normal text-dim">s</small></span></div></dd></dl><dl><dt class="text-dim text-sm"><button type="button" aria-expanded="false" class="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink">Average CPU</button></dt><dd><div class="results-value"><span class="text-[1.1875rem] font-semibold tabular-nums tracking-tight whitespace-nowrap">83.0<small class="ml-0.5 text-[13px] font-normal tracking-normal text-dim">%</small></span></div></dd></dl><dl><dt class="text-dim text-sm"><button type="button" aria-expanded="false" class="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink">Average FPS</button></dt><dd><div class="results-value"><span class="text-[1.1875rem] font-semibold tabular-nums tracking-tight whitespace-nowrap">120.0</span></div></dd></dl><dl><dt class="text-dim text-sm"><button type="button" aria-expanded="false" class="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink">Lowest FPS</button></dt><dd><div class="results-value"><span class="text-[1.1875rem] font-semibold tabular-nums tracking-tight whitespace-nowrap">120.0</span></div></dd></dl><dl><dt class="text-dim text-sm"><button type="button" aria-expanded="false" class="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink">Average RAM</button></dt><dd><div class="results-value"><span class="text-[1.1875rem] font-semibold tabular-nums tracking-tight whitespace-nowrap">376<small class="ml-0.5 text-[13px] font-normal tracking-normal text-dim">MB</small></span></div></dd></dl><dl><dt class="text-dim text-sm"><button type="button" aria-expanded="false" class="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink">Peak RAM</button></dt><dd><div class="results-value"><span class="text-[1.1875rem] font-semibold tabular-nums tracking-tight whitespace-nowrap">376<small class="ml-0.5 text-[13px] font-normal tracking-normal text-dim">MB</small></span></div></dd></dl><dl><dt class="text-dim text-sm"><button type="button" aria-expanded="false" class="text-left underline decoration-dotted decoration-dim/60 underline-offset-4 hover:text-ink aria-expanded:text-ink">Test runtime</button></dt><dd><div class="results-value"><span class="text-[1.1875rem] font-semibold tabular-nums tracking-tight whitespace-nowrap">1.00<small class="ml-0.5 text-[13px] font-normal tracking-normal text-dim">s</small></span></div></dd></dl></div></section><section aria-label="Timeline" class="min-w-0 px-4 py-5 sm:px-5.5 bg-card border border-line rounded-xl "><div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-4"><h2 class="text-[17px] font-semibold">Timeline</h2></div><div class="flex flex-wrap gap-x-9 gap-y-6"><div class="@container/timeline flex-[999_1_36rem] min-w-0 flex flex-col gap-5"><div role="group" aria-label="RN JS Thread" class="timeline-panel"><div class="min-w-0"><div class="flex flex-wrap items-center gap-x-4 mb-1.5"><h3 class="flex items-center gap-1.5"><svg width="18" height="18" viewBox="-11.5 -10.23174 23 20.46348" xmlns="http://www.w3.org/2000/svg"><circle fill="#61dafb" r="2.05"></circle><g fill="none" stroke="#61dafb"><ellipse rx="11" ry="4.2"></ellipse><ellipse rx="11" ry="4.2" transform="matrix(.5 .8660254 -.8660254 .5 0 0)"></ellipse><ellipse rx="11" ry="4.2" transform="matrix(-.5 .8660254 -.8660254 -.5 0 0)"></ellipse></g></svg><span class="font-semibold">RN JS Thread</span><span class="text-dim text-[13px]">% of one core</span></h3><span class="flex items-center gap-2 text-dim text-[13px]"><span class="w-4 border-t border-dashed border-dim"></span>locked above 90</span></div><div class="flex"><div class="timeline-scale flex flex-col justify-between pr-2 text-right text-dim text-xs leading-none tabular-nums"><span>100</span><span>0</span></div><div data-testid="chart" class="relative flex-1 h-24 border-y border-line cursor-crosshair touch-pan-y"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" class="absolute inset-0 size-full overflow-visible"><line x1="0" x2="1000" y1="9.999999999999998" y2="9.999999999999998" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" class="stroke-dim"></line><path d="M0.0 0.00L1000.0 100.00" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><span class="absolute -inset-y-px w-px -ml-px bg-ink/50 pointer-events-none" style="left: 100%;"></span><span class="absolute size-2.5 -m-[5px] rounded-full border-2 border-card pointer-events-none" style="left: 100%; top: 100%; background-color: var(--series-1);"></span></div></div></div><table class="timeline-values text-sm tabular-nums"><thead class="text-dim text-[13px]"><tr><th class="sr-only">Result</th><th class="w-20 pb-1 text-left font-normal">At 0.5 s</th><th class="pb-1 text-left font-normal">Longest lock</th></tr></thead><tbody><tr><th scope="row" class="sr-only">com.example</th><td class="py-0.5 whitespace-nowrap"><span class="inline-flex items-center gap-2 font-semibold"><span aria-hidden="true" class="inline-block shrink-0 size-2.5 rounded-[3px]" style="background-color: var(--series-1);"></span>0</span></td><td class="py-0.5"><button type="button" class="group text-left whitespace-nowrap"><span class="font-semibold">0.5 s</span> <span class="text-dim text-[13px] underline decoration-dotted underline-offset-4 group-hover:text-ink">at 0.0 s</span></button></td></tr></tbody></table></div><div role="group" aria-label="Frame rate" class="timeline-panel"><div class="min-w-0"><div class="flex flex-wrap items-center gap-x-4 mb-1.5"><h3 class="flex items-center gap-1.5"><span class="font-semibold">Frame rate</span><span class="text-dim text-[13px]">FPS</span></h3><span class="flex items-center gap-2 text-dim text-[13px]"><span class="w-4 border-t border-dashed border-dim"></span>smooth above 114</span></div><div class="flex"><div class="timeline-scale flex flex-col justify-between pr-2 text-right text-dim text-xs leading-none tabular-nums"><span>120</span><span>100</span></div><div data-testid="chart" class="relative flex-1 h-24 border-y border-line cursor-crosshair touch-pan-y"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" class="absolute inset-0 size-full overflow-visible"><line x1="0" x2="1000" y1="30.000000000000004" y2="30.000000000000004" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" class="stroke-dim"></line><path d="M0.0 0.00L1000.0 0.00" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><span class="absolute -inset-y-px w-px -ml-px bg-ink/50 pointer-events-none" style="left: 100%;"></span><span class="absolute size-2.5 -m-[5px] rounded-full border-2 border-card pointer-events-none" style="left: 100%; top: 0%; background-color: var(--series-1);"></span></div></div></div><table class="timeline-values text-sm tabular-nums"><thead class="text-dim text-[13px]"><tr><th class="sr-only">Result</th><th class="w-20 pb-1 text-left font-normal">At 0.5 s</th><th class="pb-1 text-left font-normal">Lowest</th></tr></thead><tbody><tr><th scope="row" class="sr-only">com.example</th><td class="py-0.5 whitespace-nowrap"><span class="inline-flex items-center gap-2 font-semibold"><span aria-hidden="true" class="inline-block shrink-0 size-2.5 rounded-[3px]" style="background-color: var(--series-1);"></span>120</span></td><td class="py-0.5"><button type="button" class="group text-left whitespace-nowrap"><span class="font-semibold">120</span> <span class="text-dim text-[13px] underline decoration-dotted underline-offset-4 group-hover:text-ink">at 0.0 s</span></button></td></tr></tbody></table></div><div role="group" aria-label="CPU usage" class="timeline-panel"><div class="min-w-0"><div class="flex flex-wrap items-center gap-x-4 mb-1.5"><h3 class="flex items-center gap-1.5"><span class="font-semibold">CPU usage</span><span class="text-dim text-[13px]">% of one core, all threads together</span></h3></div><div class="flex"><div class="timeline-scale flex flex-col justify-between pr-2 text-right text-dim text-xs leading-none tabular-nums"><span>200</span><span>0</span></div><div data-testid="chart" class="relative flex-1 h-24 border-y border-line cursor-crosshair touch-pan-y"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" class="absolute inset-0 size-full overflow-visible"><path d="M0.0 17.00L1000.0 100.00" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><span class="absolute -inset-y-px w-px -ml-px bg-ink/50 pointer-events-none" style="left: 100%;"></span><span class="absolute size-2.5 -m-[5px] rounded-full border-2 border-card pointer-events-none" style="left: 100%; top: 100%; background-color: var(--series-1);"></span></div></div></div><table class="timeline-values text-sm tabular-nums"><thead class="text-dim text-[13px]"><tr><th class="sr-only">Result</th><th class="w-20 pb-1 text-left font-normal">At 0.5 s</th><th class="pb-1 text-left font-normal">Highest</th></tr></thead><tbody><tr><th scope="row" class="sr-only">com.example</th><td class="py-0.5 whitespace-nowrap"><span class="inline-flex items-center gap-2 font-semibold"><span aria-hidden="true" class="inline-block shrink-0 size-2.5 rounded-[3px]" style="background-color: var(--series-1);"></span>0</span></td><td class="py-0.5"><button type="button" class="group text-left whitespace-nowrap"><span class="font-semibold">166</span> <span class="text-dim text-[13px] underline decoration-dotted underline-offset-4 group-hover:text-ink">at 0.0 s</span></button></td></tr></tbody></table></div><div role="group" aria-label="Memory" class="timeline-panel"><div class="min-w-0"><div class="flex flex-wrap items-center gap-x-4 mb-1.5"><h3 class="flex items-center gap-1.5"><span class="font-semibold">Memory</span><span class="text-dim text-[13px]">MB</span></h3></div><div class="flex"><div class="timeline-scale flex flex-col justify-between pr-2 text-right text-dim text-xs leading-none tabular-nums"><span>400</span><span>300</span></div><div data-testid="chart" class="relative flex-1 h-24 border-y border-line cursor-crosshair touch-pan-y"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" class="absolute inset-0 size-full overflow-visible"><path d="M0.0 24.24L1000.0 24.24" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><span class="absolute -inset-y-px w-px -ml-px bg-ink/50 pointer-events-none" style="left: 100%;"></span><span class="absolute size-2.5 -m-[5px] rounded-full border-2 border-card pointer-events-none" style="left: 100%; top: 24.238281250000004%; background-color: var(--series-1);"></span></div></div></div><table class="timeline-values text-sm tabular-nums"><thead class="text-dim text-[13px]"><tr><th class="sr-only">Result</th><th class="w-20 pb-1 text-left font-normal">At 0.5 s</th><th class="pb-1 text-left font-normal">Highest</th></tr></thead><tbody><tr><th scope="row" class="sr-only">com.example</th><td class="py-0.5 whitespace-nowrap"><span class="inline-flex items-center gap-2 font-semibold"><span aria-hidden="true" class="inline-block shrink-0 size-2.5 rounded-[3px]" style="background-color: var(--series-1);"></span>376</span></td><td class="py-0.5"><button type="button" class="group text-left whitespace-nowrap"><span class="font-semibold">376</span> <span class="text-dim text-[13px] underline decoration-dotted underline-offset-4 group-hover:text-ink">at 0.0 s</span></button></td></tr></tbody></table></div><div class="timeline-panel -mt-4"><div class="flex"><div class="timeline-scale"></div><div class="flex-1"><div class="relative h-11 text-dim text-xs tabular-nums"><div aria-hidden="true"><span class="absolute bottom-0 -translate-x-1/2 whitespace-nowrap" style="left: 0%;">0 s</span><span class="absolute bottom-0 -translate-x-1/2 whitespace-nowrap" style="left: 100%;">0.5 s</span></div><input aria-label="Time" aria-valuetext="0.5 s" min="0" max="500" step="any" class="peer absolute inset-0 w-full h-full m-0 opacity-0 cursor-ew-resize" type="range" value="500"><span aria-hidden="true" class="absolute top-1 -translate-x-1/2 px-2 py-0.5 rounded-md bg-ink text-page font-semibold whitespace-nowrap pointer-events-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent" style="left: 100%;">0.5 s</span></div></div></div></div></div></div></section><section aria-label="Busiest threads" class="min-w-0 px-4 py-5 sm:px-5.5 bg-card border border-line rounded-xl "><div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-4"><h2 class="text-[17px] font-semibold">Busiest threads</h2><p class="text-dim text-sm">Pick a thread to see it in the timeline</p></div><div class="@container/threads [overflow-anchor:none] "><table role="table" class="w-full"><thead role="rowgroup" class="sticky top-0 z-10 bg-card text-dim text-[13px]"><tr role="row" class="grid grid-cols-2 gap-x-6 gap-y-2 items-center py-2.5 @2xl/threads:grid-cols-[1.2fr_2fr_2fr] @2xl/threads:gap-x-8 @2xl/threads:py-2 border-b border-line"><th role="columnheader" class="col-span-full @2xl/threads:col-span-1 font-normal text-left"><span class="sr-only">Thread</span></th><th role="columnheader" aria-sort="descending" class="font-normal text-left"><button type="button" class="group -my-1 py-1 text-left hover:text-ink">Average, % of one core&nbsp;<span aria-hidden="true" class="text-ink">↓</span></button></th><th role="columnheader" class="font-normal text-left"><button type="button" class="group -my-1 py-1 text-left hover:text-ink">At 0.5 s&nbsp;<span aria-hidden="true" class="opacity-40 group-hover:opacity-100">↓</span></button></th></tr></thead><tbody role="rowgroup"><tr role="row" class="grid grid-cols-2 gap-x-6 gap-y-2 items-center py-2.5 @2xl/threads:grid-cols-[1.2fr_2fr_2fr] @2xl/threads:gap-x-8 @2xl/threads:py-2 border-b border-line"><th scope="row" role="rowheader" class="col-span-full @2xl/threads:col-span-1 font-normal text-left"><button type="button" aria-pressed="true" class="inline-flex items-center gap-2 px-3 py-1.5 border border-line rounded-lg text-left wrap-anywhere hover:border-dim aria-pressed:bg-ink aria-pressed:text-page aria-pressed:border-ink"><svg width="18" height="18" viewBox="-11.5 -10.23174 23 20.46348" xmlns="http://www.w3.org/2000/svg"><circle fill="#61dafb" r="2.05"></circle><g fill="none" stroke="#61dafb"><ellipse rx="11" ry="4.2"></ellipse><ellipse rx="11" ry="4.2" transform="matrix(.5 .8660254 -.8660254 .5 0 0)"></ellipse><ellipse rx="11" ry="4.2" transform="matrix(-.5 .8660254 -.8660254 -.5 0 0)"></ellipse></g></svg>RN JS Thread</button></th><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 50%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">50.0</span></div></div></td><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 0%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">0.0</span></div></div></td></tr><tr role="row" class="grid grid-cols-2 gap-x-6 gap-y-2 items-center py-2.5 @2xl/threads:grid-cols-[1.2fr_2fr_2fr] @2xl/threads:gap-x-8 @2xl/threads:py-2 border-b border-line"><th scope="row" role="rowheader" class="col-span-full @2xl/threads:col-span-1 font-normal text-left"><button type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3 py-1.5 border border-line rounded-lg text-left wrap-anywhere hover:border-dim aria-pressed:bg-ink aria-pressed:text-page aria-pressed:border-ink">com.example</button></th><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 24%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">24.0</span></div></div></td><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 0%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">0.0</span></div></div></td></tr><tr role="row" class="grid grid-cols-2 gap-x-6 gap-y-2 items-center py-2.5 @2xl/threads:grid-cols-[1.2fr_2fr_2fr] @2xl/threads:gap-x-8 @2xl/threads:py-2 border-b border-line"><th scope="row" role="rowheader" class="col-span-full @2xl/threads:col-span-1 font-normal text-left"><button type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3 py-1.5 border border-line rounded-lg text-left wrap-anywhere hover:border-dim aria-pressed:bg-ink aria-pressed:text-page aria-pressed:border-ink">RenderThread</button></th><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 3%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">3.0</span></div></div></td><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 0%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">0.0</span></div></div></td></tr><tr role="row" class="grid grid-cols-2 gap-x-6 gap-y-2 items-center py-2.5 @2xl/threads:grid-cols-[1.2fr_2fr_2fr] @2xl/threads:gap-x-8 @2xl/threads:py-2 border-b border-line"><th scope="row" role="rowheader" class="col-span-full @2xl/threads:col-span-1 font-normal text-left"><button type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3 py-1.5 border border-line rounded-lg text-left wrap-anywhere hover:border-dim aria-pressed:bg-ink aria-pressed:text-page aria-pressed:border-ink">OkHttp Dispatch (2)</button></th><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 2%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">2.0</span></div></div></td><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 0%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">0.0</span></div></div></td></tr><tr role="row" class="grid grid-cols-2 gap-x-6 gap-y-2 items-center py-2.5 @2xl/threads:grid-cols-[1.2fr_2fr_2fr] @2xl/threads:gap-x-8 @2xl/threads:py-2 border-b border-line"><th scope="row" role="rowheader" class="col-span-full @2xl/threads:col-span-1 font-normal text-left"><button type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3 py-1.5 border border-line rounded-lg text-left wrap-anywhere hover:border-dim aria-pressed:bg-ink aria-pressed:text-page aria-pressed:border-ink">Jit thread pool</button></th><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 1%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">1.0</span></div></div></td><td role="cell"><div class="flex flex-col gap-0.5 text-[13px] leading-tight tabular-nums"><div class="flex items-center gap-2.5"><div aria-hidden="true" class="flex-1 h-2"><div class="h-full min-w-px rounded-r" style="width: 0%; background-color: var(--series-1);"></div></div><span class="w-9 text-right">0.0</span></div></div></td></tr></tbody></table></div><button type="button" aria-expanded="false" class="mt-3 text-sm underline underline-offset-4">Show all 43 threads</button></section></main></div></div></div>"`;

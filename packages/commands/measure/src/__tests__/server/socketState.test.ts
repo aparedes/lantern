@@ -2,24 +2,32 @@ import { describe, it, expect } from "bun:test";
 import { act, renderHook } from "@testing-library/react";
 import { DeviceSpecs, Measure } from "@lantern/types";
 import {
-  addNewResultReducer,
   appendMeasuresReducer,
+  endRunReducer,
   getAppendedMeasures,
+  isRunOf,
+  setSpecsReducer,
+  startRunReducer,
   updateMeasuresReducer,
   useSocketState,
 } from "../../socket/socketState";
 import { SocketData, SocketEvents } from "../../socket/socketInterface";
-import { FakeServerSocket } from "../utils/FakeServerSocket";
+import { FakeServerSocket } from "../utils/FakeSocket";
 
 const emptyState: SocketData = {
   isMeasuring: false,
   bundleId: null,
   results: [],
   platform: "android",
+  deviceName: null,
   apps: [],
+  appsError: null,
 };
 
 const specs: DeviceSpecs = { refreshRate: 60 };
+
+const startRun = (state: SocketData, bundleId = "com.example") =>
+  setSpecsReducer(startRunReducer(state, bundleId), specs);
 
 const aMeasure = (time = 0): Measure => ({ cpu: { perName: {}, perCore: {} }, ram: 100, time });
 
@@ -33,11 +41,7 @@ describe("updateMeasuresReducer", () => {
   });
 
   it("replaces the measures of the last result with a copy, timed by the last measure", () => {
-    const withResults = addNewResultReducer(
-      addNewResultReducer(emptyState, "com.example", specs),
-      "com.example (2)",
-      specs
-    );
+    const withResults = startRun(startRun(emptyState));
 
     const measures = [aMeasure(500), aMeasure(1000)];
     const state = updateMeasuresReducer(withResults, measures);
@@ -51,7 +55,7 @@ describe("updateMeasuresReducer", () => {
   });
 
   it("is not affected by the caller appending to its own array afterwards", () => {
-    const withResult = addNewResultReducer(emptyState, "com.example", specs);
+    const withResult = startRun(emptyState);
     const measures = [aMeasure(500)];
     const state = updateMeasuresReducer(withResult, measures);
 
@@ -61,21 +65,75 @@ describe("updateMeasuresReducer", () => {
   });
 
   it("times an empty measure list at 0", () => {
-    const withResult = addNewResultReducer(emptyState, "com.example", specs);
+    const withResult = startRun(emptyState);
 
     expect(updateMeasuresReducer(withResult, []).results[0].iterations[0].time).toBe(0);
   });
 });
 
-describe("addNewResultReducer", () => {
-  it("stores the specs as given", () => {
-    const fullSpecs: DeviceSpecs = { refreshRate: 120, platform: "android", deviceName: "Pixel 7" };
-    const state = addNewResultReducer(emptyState, "com.example", fullSpecs);
+describe("startRunReducer", () => {
+  it("adds the result of the run right away, next to the ones there are", () => {
+    const previous = updateMeasuresReducer(startRun(emptyState, "com.other"), [aMeasure()]);
+    const state = startRunReducer({ ...previous, isMeasuring: false }, "com.example");
 
+    expect(state.isMeasuring).toBe(true);
+    expect(state.bundleId).toBe("com.example");
     expect(state.results).toEqual([
-      { name: "com.example", iterations: [], status: "SUCCESS", specs: fullSpecs },
+      previous.results[0],
+      { name: "com.example", iterations: [], status: "SUCCESS" },
     ]);
-    expect(state.results[0].specs).toBe(fullSpecs);
+    expect(state.results[0]).toBe(previous.results[0]);
+  });
+
+  it("numbers the runs of each app", () => {
+    const state = ["com.example", "com.example.debug", "com.example", "com.example"].reduce(
+      startRunReducer,
+      emptyState
+    );
+
+    expect(state.results.map(({ name }) => name)).toEqual([
+      "com.example",
+      "com.example.debug",
+      "com.example (2)",
+      "com.example (3)",
+    ]);
+    expect(state.results.map((result) => isRunOf("com.example", result))).toEqual([
+      true,
+      false,
+      true,
+      true,
+    ]);
+  });
+});
+
+describe("setSpecsReducer", () => {
+  it("stores the specs of the run going on as given", () => {
+    const fullSpecs: DeviceSpecs = { refreshRate: 120, platform: "android", deviceName: "Pixel 7" };
+    const previous = startRunReducer(startRun(emptyState), "com.example");
+    const state = setSpecsReducer(previous, fullSpecs);
+
+    expect(state.results.map((result) => result.specs)).toEqual([specs, fullSpecs]);
+    expect(state.results[1].specs).toBe(fullSpecs);
+    expect(state.results[0]).toBe(previous.results[0]);
+  });
+});
+
+describe("endRunReducer", () => {
+  it("keeps the result of a run that measured something", () => {
+    const running = updateMeasuresReducer(startRun(emptyState), [aMeasure()]);
+    const state = endRunReducer(running);
+
+    expect(state).toEqual({ ...running, isMeasuring: false });
+    expect(state.results[0]).toBe(running.results[0]);
+  });
+
+  it("leaves nothing of a run that ends before its first measure", () => {
+    const first = updateMeasuresReducer(startRun(emptyState), [aMeasure()]);
+
+    expect(endRunReducer(startRun(first)).results).toEqual(first.results);
+    expect(endRunReducer(updateMeasuresReducer(startRun(first), [])).results).toEqual(
+      first.results
+    );
   });
 });
 
@@ -87,9 +145,7 @@ describe("appendMeasuresReducer", () => {
   it("appends to the measures of the last result", () => {
     const first = aMeasure(500);
     const second = aMeasure(1000);
-    const previous = updateMeasuresReducer(addNewResultReducer(emptyState, "com.example", specs), [
-      first,
-    ]);
+    const previous = updateMeasuresReducer(startRun(emptyState), [first]);
 
     const state = appendMeasuresReducer(previous, [second]);
 
@@ -101,7 +157,7 @@ describe("appendMeasuresReducer", () => {
   });
 
   it("starts the iteration when the result has none yet", () => {
-    const previous = addNewResultReducer(emptyState, "com.example", specs);
+    const previous = startRun(emptyState);
     const measure = aMeasure(500);
 
     expect(appendMeasuresReducer(previous, [measure]).results[0].iterations).toEqual([
@@ -111,7 +167,7 @@ describe("appendMeasuresReducer", () => {
 });
 
 describe("getAppendedMeasures", () => {
-  const withResult = addNewResultReducer(emptyState, "com.example", specs);
+  const withResult = startRun(emptyState);
   const withMeasures = (state: SocketData, measures: Measure[]) =>
     updateMeasuresReducer(state, measures);
 
@@ -153,15 +209,15 @@ describe("getAppendedMeasures", () => {
     const previous = withMeasures(withResult, [a]);
     const next = withMeasures(previous, [a, b]);
 
-    expect(getAppendedMeasures(previous, { ...next, isMeasuring: true })).toBeNull();
-    expect(getAppendedMeasures(previous, { ...next, bundleId: "com.example" })).toBeNull();
+    expect(getAppendedMeasures(previous, { ...next, isMeasuring: false })).toBeNull();
+    expect(getAppendedMeasures(previous, { ...next, bundleId: "com.other" })).toBeNull();
     expect(getAppendedMeasures(previous, { ...next, apps: [] })).toBeNull();
     expect(getAppendedMeasures(previous, { ...next, platform: "ios" })).toBeNull();
   });
 
   it("returns null when a result was added or removed", () => {
     const previous = withMeasures(withResult, [aMeasure(500)]);
-    const added = addNewResultReducer(previous, "com.example (2)", specs);
+    const added = startRun(previous);
 
     expect(getAppendedMeasures(previous, added)).toBeNull();
     expect(getAppendedMeasures(added, previous)).toBeNull();
@@ -171,7 +227,7 @@ describe("getAppendedMeasures", () => {
 
   it("returns null when an earlier result changed", () => {
     const [a, b] = [aMeasure(500), aMeasure(1000)];
-    const two = addNewResultReducer(withMeasures(withResult, [a]), "com.example (2)", specs);
+    const two = startRun(withMeasures(withResult, [a]));
     const previous = withMeasures(two, [aMeasure(500)]);
     const next = {
       ...previous,
@@ -273,7 +329,7 @@ describe("useSocketState", () => {
     const setState = result.current[1];
     const first = aMeasure(500);
 
-    act(() => setState((state) => addNewResultReducer(state, "com.example", specs)));
+    act(() => setState((state) => startRun(state)));
     act(() => setState((state) => updateMeasuresReducer(state, [first])));
     act(() => setState((state) => updateMeasuresReducer(state, [first, aMeasure(1000)])));
     // The client has only been sent a delta for the last two changes

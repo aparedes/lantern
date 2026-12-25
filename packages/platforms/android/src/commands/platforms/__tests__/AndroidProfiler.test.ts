@@ -34,6 +34,8 @@ let spawned: { command: string; args: readonly string[]; child: MockChild }[] = 
 let connectedDevices = [SERIAL];
 /** What `dumpsys display` reports */
 let displayOutput = "fps=60";
+/** What `dumpsys window windows` reports: nothing for a locked device */
+let windowOutput = "";
 const DUMPSYS_DISPLAY = 'shell dumpsys display | grep -E "mRefreshRate|DisplayDeviceInfo"';
 
 spyOn(childProcess, "spawn").mockImplementation(((command: string, args: readonly string[]) => {
@@ -65,6 +67,10 @@ const execFileSync = spyOn(childProcess, "execFileSync").mockImplementation(((
       return "4096";
     case DUMPSYS_DISPLAY:
       return displayOutput;
+    case "shell dumpsys window windows":
+      return windowOutput;
+    case "shell pm list packages -3":
+      return "package:com.example\npackage:com.other\n";
     default:
       return "";
   }
@@ -111,6 +117,7 @@ beforeEach(() => {
   spawned = [];
   connectedDevices = [SERIAL];
   displayOutput = "fps=60";
+  windowOutput = "";
   error.mockClear();
   execFileSync.mockClear();
 });
@@ -182,6 +189,56 @@ describe("AndroidProfiler", () => {
       connectedDevices = [];
 
       expect(await new AndroidProfiler().listDevices()).toEqual([]);
+    });
+  });
+
+  describe("listApps", () => {
+    const installedApps = ["com.example", "com.other"].map((id) => ({ bundleId: id, name: id }));
+    const openOnScreen = (activity: string) => {
+      windowOutput = `mSurface=Surface(name=${activity})/@0x9110fea`;
+    };
+
+    it("starts with the app that is open", async () => {
+      openOnScreen("com.other/com.other.MainActivity");
+
+      expect(await new AndroidProfiler().listApps()).toEqual([
+        { bundleId: "com.other", name: "com.other", isRunning: true },
+        installedApps[0],
+      ]);
+    });
+
+    it("has the open app even if it came with the system", async () => {
+      openOnScreen("com.android.vending/com.google.android.finsky.activities.MainActivity");
+
+      expect(await new AndroidProfiler().listApps()).toEqual([
+        { bundleId: "com.android.vending", name: "com.android.vending", isRunning: true },
+        ...installedApps,
+      ]);
+    });
+
+    it("does not take the home screen for an app", async () => {
+      openOnScreen(
+        "com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity"
+      );
+      expect(await new AndroidProfiler().listApps()).toEqual(installedApps);
+
+      // Apps have activities of that name too
+      openOnScreen("com.other/com.other.LauncherActivity");
+      expect((await new AndroidProfiler().listApps())[0].isRunning).toBe(true);
+    });
+
+    it("lists the installed ones when no app is open, e.g. on a locked device", async () => {
+      expect(await new AndroidProfiler().listApps()).toEqual(installedApps);
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it("starts with the profiler when it is the one to profile", async () => {
+      openOnScreen("com.other/com.other.MainActivity");
+
+      expect(await new AndroidProfiler({ selfProfiling: true }).listApps()).toEqual([
+        { bundleId: "lantern-android-profiler", name: "lantern-android-profiler", isRunning: true },
+        ...installedApps,
+      ]);
     });
   });
 

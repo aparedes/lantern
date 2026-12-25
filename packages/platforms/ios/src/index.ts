@@ -326,10 +326,10 @@ export class IOSProfiler implements Profiler {
 
   async listApps(): Promise<AppInfo[]> {
     await this.resolveDevice();
-    const apps = await this.client.request<BinaryApp[]>("apps");
-    const running = await this.client
-      .request<BinaryApp[]>("running-apps")
-      .catch((error: unknown) => {
+    // Both right away: a poll asked for in between would have the second one refused
+    const [apps, running] = await Promise.all([
+      this.client.request<BinaryApp[]>("apps"),
+      this.client.request<BinaryApp[]>("running-apps").catch((error: unknown) => {
         Logger.warn(
           `Could not list running apps, none will be flagged as running: ${
             error instanceof Error ? error.message : error
@@ -337,7 +337,8 @@ export class IOSProfiler implements Profiler {
         );
 
         return [] as BinaryApp[];
-      });
+      }),
+    ]);
     const runningIds = new Set(running.map((app) => app.bundleId));
 
     return apps

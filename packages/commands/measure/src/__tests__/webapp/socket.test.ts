@@ -131,15 +131,15 @@ describe("webapp socket", () => {
     servers.push(testServer.server);
 
     const socket = createSocket(testServer.url);
-    // The handshake has not completed yet — this is the `autodetectBundleId` case.
+    // The handshake has not completed yet — this is the `requestState` case.
     expect(socket.connected).toBe(false);
-    socket.emit(SocketEvents.AUTODETECT_BUNDLE_ID);
-    socket.emit(SocketEvents.SET_BUNDLE_ID, "com.example");
+    socket.emit(SocketEvents.REQUEST_STATE);
+    socket.emit(SocketEvents.START, "com.example");
 
     await waitFor(() => received.length === 2);
     expect(received).toEqual([
-      { event: SocketEvents.AUTODETECT_BUNDLE_ID, args: [] },
-      { event: SocketEvents.SET_BUNDLE_ID, args: ["com.example"] },
+      { event: SocketEvents.REQUEST_STATE, args: [] },
+      { event: SocketEvents.START, args: ["com.example"] },
     ]);
   });
 
@@ -206,7 +206,7 @@ describe("webapp socket", () => {
     await waitFor(() => socket.connected);
 
     socket.close();
-    socket.emit(SocketEvents.START);
+    socket.emit(SocketEvents.STOP);
 
     await Bun.sleep(200);
     expect(received).toEqual([]);

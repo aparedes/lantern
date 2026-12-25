@@ -336,6 +336,92 @@ describe("Report", () => {
     });
   });
 
+  describe("getMetric", () => {
+    const withoutMeasures = iteration([], 0);
+    const report = new Report(
+      buildResult([withoutMeasures, SUCCESSFUL_ITERATION_1, SUCCESSFUL_ITERATION_2])
+    );
+
+    it("gives the value of each iteration, under the index that selects it", () => {
+      expect(report.getMetric("runtime")).toEqual({
+        average: 1500,
+        iterations: [
+          { index: 1, value: 1000 },
+          { index: 2, value: 2000 },
+        ],
+      });
+      expect(report.selectIteration(2).getMetric("runtime")?.average).toBe(2000);
+      expect(report.getMetric("fpsMin")?.iterations.map(({ value }) => value)).toEqual([30, 60]);
+    });
+
+    it("gives the locked time of the iterations in seconds, like their average", () => {
+      const { average, iterations } = report.getMetric("highCpu") ?? {};
+
+      expect(iterations?.map(({ value }) => value)).toEqual([0.5, 0]);
+      expect(average).toBe(0.3); // 0.25, rounded
+    });
+
+    it("has nothing for a metric the result does not have", () => {
+      expect(new Report(buildResult([])).getMetric("cpu")).toBeUndefined();
+
+      const totalOnly = new Report(buildResult([iteration([measure({ Total: 250 })], 500)]));
+      expect(totalOnly.getMetric("cpu")?.average).toBe(250);
+      expect(totalOnly.getMetric("fps")).toBeUndefined();
+      // Which thread it was, or whether there was one at all, is not known
+      expect(totalOnly.getMetric("highCpu")).toBeUndefined();
+    });
+  });
+
+  describe("getRange", () => {
+    const getFps = ({ fps }: Measure) => fps;
+
+    it("goes from the lowest to the highest iteration, at each averaged measure", () => {
+      const longer = iteration(
+        [48, 60, 60, 12].map((fps) => measure({}, { fps })),
+        2000
+      );
+      const report = new Report(
+        buildResult([SUCCESSFUL_ITERATION_1, SUCCESSFUL_ITERATION_2, longer])
+      );
+
+      // The averaged run ends with the second longest of the three iterations
+      expect(report.getAveragedResult().average.measures.length).toBe(2);
+      expect(report.getRange(getFps)).toEqual([
+        [48, 60],
+        [30, 60],
+      ]);
+    });
+
+    it("skips the samples without a value", () => {
+      const report = new Report(
+        buildResult([
+          iteration([measure({}), measure({})], 1000),
+          iteration([measure({}), measure({}, { fps: 50 })], 1000),
+        ])
+      );
+
+      expect(report.getRange(getFps)).toEqual([undefined, [50, 50]]);
+    });
+
+    it("does not exist for a single iteration", () => {
+      expect(new Report(buildResult([SUCCESSFUL_ITERATION_1])).getRange(getFps)).toBeUndefined();
+    });
+  });
+
+  it("finds its worst moments among the iterations that can be selected", () => {
+    const report = new Report(
+      buildResult([FAILED_ITERATION, SUCCESSFUL_ITERATION_2, SUCCESSFUL_ITERATION_1])
+    );
+
+    // The FPS of the failed iteration are lower, and its threads busier
+    expect(report.findExtremeMoment(({ fps }) => fps, "lowest")).toEqual({
+      iterationIndex: 1,
+      time: 500,
+      value: 30,
+    });
+    expect(report.findLongestLock("UI")).toEqual({ iterationIndex: 1, time: 500, value: 500 });
+  });
+
   describe("custom score", () => {
     const iterations = [SUCCESSFUL_ITERATION_1, SUCCESSFUL_ITERATION_2];
     const withoutCustomScore = new Report(buildResult(iterations));

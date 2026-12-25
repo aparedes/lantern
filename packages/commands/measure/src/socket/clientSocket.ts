@@ -34,8 +34,8 @@ export const toWebSocketUrl = (serverUrl: string): string => {
  *   which can happen before the CLI's server is listening (the browser is opened by the CLI,
  *   but the tests import it first), so failed connects are expected and are retried with a
  *   short doubling backoff.
- * - **Buffer emits made before the socket is open**, and flush them on connect —
- *   `autodetectBundleId` can be emitted from a click that lands during the handshake.
+ * - **Buffer emits made before the socket is open**, and flush them on connect: the web app asks
+ *   for what it needs as soon as it is rendered, which can be during the handshake.
  * - **Never reconnect once an established connection has dropped.** The server only accepts one
  *   client, so a drop means either that this tab was evicted by a newer one or that the CLI
  *   exited; reconnecting would fight the other tab. This mirrors the previous

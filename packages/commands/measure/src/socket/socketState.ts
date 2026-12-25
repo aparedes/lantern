@@ -1,4 +1,10 @@
-import { DeviceSpecs, Measure, Platform, TestCaseIterationResult } from "@lantern/types";
+import {
+  DeviceSpecs,
+  Measure,
+  Platform,
+  TestCaseIterationResult,
+  TestCaseResult,
+} from "@lantern/types";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { SocketType, SocketData, SocketEvents } from "./socketInterface";
 
@@ -8,7 +14,9 @@ export const useSocketState = (socket: SocketType, platform: Platform) => {
     bundleId: null,
     results: [],
     platform,
-    apps: [],
+    deviceName: null,
+    apps: null,
+    appsError: null,
   });
 
   // Stable identity: the consumers register socket listeners in effects that depend on it, so a
@@ -69,13 +77,20 @@ const buildLiveIteration = (measures: Measure[]): TestCaseIterationResult => ({
   status: "SUCCESS",
 });
 
-const replaceLastIteration = (state: SocketData, measures: Measure[]): SocketData => ({
+const updateLastResult = (state: SocketData, update: Partial<TestCaseResult>): SocketData => ({
   ...state,
   results: [
     ...state.results.slice(0, -1),
-    { ...state.results[state.results.length - 1], iterations: [buildLiveIteration(measures)] },
+    { ...state.results[state.results.length - 1], ...update },
   ],
 });
+
+const replaceLastIteration = (state: SocketData, measures: Measure[]): SocketData =>
+  updateLastResult(state, { iterations: [buildLiveIteration(measures)] });
+
+/** Whether there is anything to show of a result. */
+export const hasMeasures = ({ iterations }: TestCaseResult) =>
+  iterations.some(({ measures }) => measures.length > 0);
 
 export const updateMeasuresReducer = (state: SocketData, measures: Measure[]): SocketData => {
   // A poll can still land after RESET emptied the results: there is no result to update, and
@@ -95,21 +110,36 @@ export const appendMeasuresReducer = (state: SocketData, measures: Measure[]): S
   return replaceLastIteration(state, [...current, ...measures]);
 };
 
-export const addNewResultReducer = (
-  state: SocketData,
-  name: string,
-  specs: DeviceSpecs
-): SocketData => ({
+/** The first run of an app has its bundle id as a name, the next ones are "com.example (2)"... */
+export const isRunOf = (bundleId: string, { name }: TestCaseResult) =>
+  name === bundleId || name.startsWith(`${bundleId} (`);
+
+const nameRun = (bundleId: string, results: TestCaseResult[]) => {
+  const previousRuns = results.filter((result) => isRunOf(bundleId, result));
+
+  return previousRuns.length > 0 ? `${bundleId} (${previousRuns.length + 1})` : bundleId;
+};
+
+/** A run has its result right from the start, whose measures are still to come. */
+export const startRunReducer = (state: SocketData, bundleId: string): SocketData => ({
   ...state,
+  isMeasuring: true,
+  bundleId,
   results: [
     ...state.results,
-    {
-      name,
-      iterations: [],
-      status: "SUCCESS",
-      specs,
-    },
+    { name: nameRun(bundleId, state.results), iterations: [], status: "SUCCESS" },
   ],
+});
+
+/** What the run going on is measured on. */
+export const setSpecsReducer = (state: SocketData, specs: DeviceSpecs): SocketData =>
+  updateLastResult(state, { specs });
+
+/** A run that ends before its first measure has no result. */
+export const endRunReducer = (state: SocketData): SocketData => ({
+  ...state,
+  isMeasuring: false,
+  results: state.results.filter(hasMeasures),
 });
 
 /**

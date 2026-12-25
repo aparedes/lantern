@@ -7,7 +7,7 @@ export const parsePackageList = (output: string): AppInfo[] =>
     .map((line) => line.trim())
     .filter((line) => line.startsWith("package:"))
     .map((line) => line.slice("package:".length))
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map((bundleId) => ({ bundleId, name: bundleId }));
 
 /** Third-party packages only (`-3`); system apps are rarely what someone wants to measure. */

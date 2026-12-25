@@ -71,7 +71,7 @@ export interface AppInfo {
   bundleId: string;
   /** Human-readable name when the platform provides one, else the bundle id. */
   name: string;
-  /** Set by platforms that can tell (iOS); undefined means unknown. */
+  /** Undefined means unknown: Android only tells about the app that is on the screen. */
   isRunning?: boolean;
 }
 
@@ -189,7 +189,10 @@ export interface Profiler {
   supportsScreenRecording: () => boolean;
   stopApp: (bundleId: string) => Promise<void>;
   detectDeviceRefreshRate: () => Promise<number>;
-  /** Installed, user-launchable apps. Used to populate the measure web app's picker. */
+  /**
+   * Installed, user-launchable apps, the ones known to be running first. What the measure web app
+   * offers to measure.
+   */
   listApps: () => Promise<AppInfo[]>;
   /** Devices reachable right now; `[]` when the platform tooling is missing. Never rejects. */
   listDevices: () => Promise<DeviceInfo[]>;

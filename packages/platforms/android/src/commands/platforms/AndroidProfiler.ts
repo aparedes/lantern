@@ -226,7 +226,31 @@ export class AndroidProfiler implements Profiler {
   }
 
   public async listApps(): Promise<AppInfo[]> {
-    return listInstalledApps(await this.serial());
+    const installedApps = await listInstalledApps(await this.serial());
+    const openApp = await this.detectOpenApp();
+    if (!openApp) return installedApps;
+
+    // Not always one of the installed ones: those are without the system apps
+    return [
+      { bundleId: openApp, name: openApp, isRunning: true },
+      ...installedApps.filter(({ bundleId }) => bundleId !== openApp),
+    ];
+  }
+
+  /** The app on the screen, unless it is the home screen. */
+  private async detectOpenApp(): Promise<string | undefined> {
+    if (this.selfProfiling) return CppProfilerName;
+
+    try {
+      const { bundleId } = detectCurrentAppBundleId(await this.serial());
+
+      return /launcher/i.test(bundleId) ? undefined : bundleId;
+    } catch (error) {
+      // e.g. the device is locked
+      Logger.debug(`No app is open: ${error instanceof Error ? error.message : error}`);
+
+      return undefined;
+    }
   }
 
   public async listDevices(): Promise<DeviceInfo[]> {

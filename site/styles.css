@@ -130,6 +130,9 @@ pre {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--text);
   font-weight: 700;
   font-size: 1.1rem;
@@ -230,24 +233,7 @@ h1 {
 
 .terminal {
   background: var(--code-bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
   box-shadow: 0 20px 60px -30px var(--accent);
-  overflow: hidden;
-}
-
-.terminal-bar {
-  display: flex;
-  gap: 0.4rem;
-  padding: 0.7rem 0.9rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.terminal-bar i {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--border);
 }
 
 .terminal pre {
@@ -267,10 +253,65 @@ h1 {
   user-select: none;
 }
 
+/* Windows: the terminal, and the pictures of Lantern itself */
+.window {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.window-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.window-bar i {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+/* The page goes on where the picture ends */
+.window img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(#000 calc(100% - 6rem), transparent);
+}
+
 /* Sections */
 .section {
   padding: 4rem 0;
   border-top: 1px solid var(--border);
+}
+
+.showcase {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.showcase-side {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+  gap: 3rem;
+  align-items: center;
+}
+
+.showcase h2 {
+  margin-bottom: 0;
+  text-wrap: balance;
+}
+
+.showcase p {
+  margin-top: 0.9rem;
+  color: var(--muted);
+  max-width: 46rem;
+}
+
+.showcase figure {
+  margin: 0;
 }
 
 .features {
@@ -366,6 +407,13 @@ h1 {
   .features {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* The pictures for narrow screens stand next to the text here, and below it on a phone */
+  .showcase {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 2rem;
+    align-items: center;
+  }
 }
 
 @media (max-width: 40rem) {
@@ -375,8 +423,13 @@ h1 {
 
   .features,
   .commands,
-  .two-col {
+  .two-col,
+  .showcase {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .showcase figure {
+    max-width: 27rem;
   }
 
   .section {

@@ -189,6 +189,15 @@ describe("<ReporterView />", () => {
       expect(screen.queryByText(legend)).toBeNull();
     });
 
+    it("does not part a number from its unit", () => {
+      render(<IterationsReporterView results={[before]} />);
+
+      expect(getHeadline()).toBe("The RN JS Thread is locked for 6.5\u00a0s");
+      expect(screen.getByText(/^On average/).textContent).toBe(
+        "On average, the app runs at 59.7\u00a0FPS on a 60\u00a0Hz screen and uses 58.6% CPU."
+      );
+    });
+
     it("is named once: above the headline, unless that one does", () => {
       const { rerender } = render(<IterationsReporterView results={[before]} />);
       expect(getTexts("result-name")).toEqual([before.name]);
@@ -219,7 +228,7 @@ describe("<ReporterView />", () => {
       const { rerender } = render(
         <IterationsReporterView results={[{ ...before, specs: pixel }]} />
       );
-      expect(getDescription()).toBe("Android · Pixel 7 · 60 Hz · 10 iterations");
+      expect(getDescription()).toBe("Android · Pixel 7 · 60\u00a0Hz · 10 iterations");
 
       rerender(
         <IterationsReporterView
@@ -229,12 +238,12 @@ describe("<ReporterView />", () => {
           ]}
         />
       );
-      expect(getDescription()).toBe("Android · Pixel 7 · 60 Hz · 10 iterations each");
+      expect(getDescription()).toBe("Android · Pixel 7 · 60\u00a0Hz · 10 iterations each");
       expect(getTexts("device-specs")).toEqual([]);
 
       // Still the whole run when looking at one of its iterations
       pickIteration("1");
-      expect(getDescription()).toBe("Android · Pixel 7 · 60 Hz · 10 iterations each");
+      expect(getDescription()).toBe("Android · Pixel 7 · 60\u00a0Hz · 10 iterations each");
     });
 
     it("names the device of each result when they come from different ones", () => {
@@ -249,8 +258,8 @@ describe("<ReporterView />", () => {
 
       expect(getDescription()).toBe("10 iterations each");
       expect(getTexts("device-specs")).toEqual([
-        "Android · Pixel 7 · 60 Hz",
-        "iOS · iPhone 16 Pro · 120 Hz",
+        "Android · Pixel 7 · 60\u00a0Hz",
+        "iOS · iPhone 16 Pro · 120\u00a0Hz",
       ]);
     });
 
@@ -265,7 +274,7 @@ describe("<ReporterView />", () => {
       const shorter = { ...after, iterations: after.iterations.slice(0, 8) };
       render(<IterationsReporterView results={[before, shorter]} />);
 
-      expect(getDescription()).toBe("8 to 10 iterations each");
+      expect(getDescription()).toBe("8\u00a0to 10 iterations each");
     });
 
     it("leaves out a live measure that has not started", () => {
@@ -329,7 +338,7 @@ describe("<ReporterView />", () => {
     it("says where its points went", () => {
       const { rerender } = render(<IterationsReporterView results={[before, after]} />);
       expect(getTexts("lost-points")).toEqual([
-        "29 points lost to a locked thread (RN JS Thread), 1 to CPU usage",
+        "29 points lost to a locked thread (RN JS Thread), 1\u00a0to CPU usage",
         "10 points lost to a locked thread (RN JS Thread)",
       ]);
 
@@ -883,7 +892,10 @@ describe("<ReporterView />", () => {
 
       expect(await copy()).toBe("Copied");
       expect(copied).toHaveLength(1);
-      expect(copied[0]).toStartWith(`**${screen.getByRole("heading", { level: 1 }).textContent}**`);
+      // With ordinary spaces, unlike the headline of the page: this text ends up somewhere else
+      expect(copied[0]).toStartWith(
+        "**2-after-memo.apk locks the RN JS Thread for 2.1 s, down from 6.5 s**\n"
+      );
     });
 
     it("says so when the browser does not allow it", async () => {

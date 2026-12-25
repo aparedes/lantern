@@ -40,7 +40,7 @@ const Video = ({
       }}
       controls
       aria-label={label}
-      className="w-full h-[26rem] bg-black rounded-lg"
+      className="w-full aspect-[6/13] bg-black rounded-lg"
     >
       <source src={getFileName(path)} type="video/mp4" />
     </video>
@@ -87,7 +87,7 @@ export const Videos = ({
 
             return (
               // A new element for another file: the one there would go on with what it has loaded
-              <figure key={`${i} ${path}`} className="w-48">
+              <figure key={`${i} ${path}`} className="flex-1 min-w-32 max-w-48">
                 {reports.length > 1 ? (
                   <figcaption className="flex items-baseline gap-2 mb-1.5 text-sm">
                     <ResultMark color={getSeriesColor(i)} />

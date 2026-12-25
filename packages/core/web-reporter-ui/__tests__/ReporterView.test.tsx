@@ -394,6 +394,24 @@ describe("<ReporterView />", () => {
       expect(getColumn("Average CPU")[0]).toStartWith("10.0%");
     });
 
+    it("are in sight once they are picked, even from the rest of the page", () => {
+      render(<IterationsReporterView results={[before]} />);
+      // Nothing has a size in the tests: this is a picker with room for three options
+      const options = screen.getAllByRole("radio").map((radio) => radio.closest("label"));
+      const picker = options[0]?.parentElement as HTMLElement;
+      Object.defineProperty(picker, "clientWidth", { value: 120 });
+      options.forEach((option, i) =>
+        Object.defineProperties(option, {
+          offsetLeft: { value: i * 40 },
+          offsetWidth: { value: 40 },
+        })
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "202 iteration 8" }));
+      expect(getPickedIteration()).toBe("8");
+      expect(picker.scrollLeft).toBe(7 * 40);
+    });
+
     it("have no dots and no picker when there is a single one", () => {
       const single = { ...before, iterations: before.iterations.slice(0, 1) };
       render(<IterationsReporterView results={[single]} />);

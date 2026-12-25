@@ -28,7 +28,7 @@ export const MeasureWebApp = () => {
   }, [platform]);
 
   return (
-    <div className="bg-light-charcoal h-full text-black">
+    <div className="flex flex-col h-dvh">
       <SocketState />
       <AppBar>
         <PlatformBadge platform={platform} />
@@ -49,7 +49,10 @@ export const MeasureWebApp = () => {
           </div>
         ) : null}
       </AppBar>
-      <IterationsReporterView results={results} />
+      {/* Scrolls on its own: the buttons above stay in reach */}
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <IterationsReporterView results={results} isLive={isMeasuring} />
+      </div>
     </div>
   );
 };

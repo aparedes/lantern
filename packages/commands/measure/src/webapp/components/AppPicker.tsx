@@ -136,7 +136,7 @@ export const AppPicker = ({
           <li {...props} key={option.bundleId} className={`${props.className} whitespace-nowrap`}>
             <span>{option.name}</span>
             <span className="text-neutral-500 ml-2">{option.bundleId}</span>
-            {option.isRunning ? <span className="ml-2 text-success">● running</span> : null}
+            {option.isRunning ? <span className="ml-2 text-green-700">● running</span> : null}
           </li>
         )}
         renderInput={(params) => (

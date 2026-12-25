@@ -1,119 +1,148 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Measure, TestCaseResult } from "@lantern/types";
-import { CPUReport } from "./src/sections/CPUReport";
-import { ReportSummary } from "./src/sections/ReportSummary/ReportSummary.component";
-import { describeRun, formatIterationCount } from "./src/sections/describeRun";
-import { RAMReport } from "./src/sections/RAMReport";
-import { getMeasuresDuration, Report as ReportModel } from "@lantern/reporter";
-import { FPSReport } from "./src/sections/FPSReport";
-import { FileDownloadIcon } from "./src/components/icons/SvgIcon";
-import { Header, MenuOption } from "./src/components/Header";
-import { exportRawDataToZIP } from "./utils/reportRawDataExport";
-import { IterationSelector, useIterationSelector } from "./src/components/IterationSelector";
-import { VideoSection } from "./src/sections/VideoSection";
-import { VideoEnabledContext } from "./videoCurrentTimeContext";
-import { hasValueForSomeMeasure } from "./src/sections/hideSectionForEmptyValue";
-import { mapThreadNames } from "./src/sections/threads";
+import { getMeasuresDuration, Moment, Report as ReportModel } from "@lantern/reporter";
+import { BusiestThreads } from "./src/sections/BusiestThreads";
+import { Headline } from "./src/sections/Headline";
+import { ResultsTable } from "./src/sections/Results/ResultsTable";
+import { getAutoSelectedThreads, mapThreadNames } from "./src/sections/threads";
+import { getRun, Run, useCursor } from "./src/sections/Timeline/cursor";
+import { getTimelineDuration, Timeline } from "./src/sections/Timeline/Timeline";
+import { Toolbar } from "./src/sections/Toolbar";
+import { TopBar } from "./src/sections/TopBar";
+import { Videos } from "./src/sections/Videos";
+import { createVideoClock } from "./src/sections/videoClock";
 
-const Report = ({
-  results: rawResults,
-  additionalMenuOptions,
-  showBrand,
-}: {
+type Props = {
   results: TestCaseResult[];
-  additionalMenuOptions?: MenuOption[];
+  /** For a page that does not say where it comes from otherwise. */
   showBrand?: boolean;
-}) => {
+  /** While the last result is still being measured. */
+  isLive?: boolean;
+};
+
+/**
+ * Where the cursor is before anyone moves it: on the longest lock of the threads that come with a
+ * chart, which is what there is to see first. On the last measure while there are more to come.
+ */
+const getDefaultTime = (
+  reports: ReportModel[],
+  runs: Run[],
+  threadNames: string[],
+  isLive: boolean
+) => {
+  if (isLive) return runs.at(-1)?.offsets.at(-1) ?? 0;
+  // The videos start from the beginning
+  if (reports.some((report) => report.hasVideos())) return 0;
+
+  const [longestLock] = reports
+    .flatMap((report) => threadNames.flatMap((name) => report.findLongestLock(name) ?? []))
+    .sort((a, b) => b.value - a.value);
+
+  return longestLock?.time ?? 0;
+};
+
+const Report = ({ results: rawResults, showBrand, isLive = false }: Props) => {
   // Memoised on the raw input: `mapThreadNames` rebuilds every measure, so a fresh array each
   // render would defeat the `useMemo`s downstream of it.
   const results = useMemo(() => mapThreadNames(rawResults), [rawResults]);
   const reports = useMemo(() => results.map((result) => new ReportModel(result)), [results]);
-  const minIterationCount = Math.min(...reports.map((report) => report.getIterationCount()));
-  const iterationSelector = useIterationSelector(minIterationCount);
 
-  const selectedReports = iterationSelector.showAverage
-    ? reports
-    : reports.map((report) => report.selectIteration(iterationSelector.iterationIndex));
+  /** Undefined for the average of them all. */
+  const [selectedIteration, setSelectedIteration] = useState<number>();
+  const selectedReports = useMemo(
+    () =>
+      selectedIteration === undefined
+        ? reports
+        : reports.map((report) => report.selectIteration(selectedIteration)),
+    [reports, selectedIteration]
+  );
+  const runs = useMemo(() => selectedReports.map(getRun), [selectedReports]);
+  const duration = useMemo(() => getTimelineDuration(reports, runs), [reports, runs]);
 
-  const averagedResults = selectedReports.map((report) => report.getAveragedResult());
+  // Undefined as long as nobody chose: the threads are only known once they are measured
+  const [chosenThreadNames, setChosenThreadNames] = useState<string[]>();
+  const autoSelectedThreadNames = useMemo(
+    () => getAutoSelectedThreads(reports.map((report) => report.getAveragedResult())),
+    [reports]
+  );
+  const threadNames = chosenThreadNames ?? autoSelectedThreadNames;
 
-  const hasVideos = !!selectedReports.some((report) => report.hasVideos());
-  const hasMeasures = selectedReports[0].hasMeasures();
-  const hasFps = hasValueForSomeMeasure(averagedResults, "fps");
+  const defaultTime = useMemo(
+    () => getDefaultTime(reports, runs, autoSelectedThreadNames, isLive),
+    [reports, runs, autoSelectedThreadNames, isLive]
+  );
+  // The videos follow the cursor, but not the other way around
+  const [videoClock] = useState(createVideoClock);
+  const cursor = useCursor({ runs, defaultTime, onMove: videoClock.moveTo });
+
+  const showMoment = ({ iterationIndex, time }: Moment) => {
+    setSelectedIteration(iterationIndex);
+    cursor.jumpTo(time);
+  };
 
   return (
-    <>
-      <VideoEnabledContext.Provider value={hasVideos}>
-        <div className="flex flex-row w-full h-[calc(100%-50px)] overflow-y-hidden">
-          <div className="overflow-auto w-full">
-            <Header
-              description={describeRun(reports)}
-              showBrand={showBrand}
-              menuOptions={[
-                {
-                  label: "Save all as ZIP",
-                  icon: <FileDownloadIcon size={20} />,
-                  onClick: () => {
-                    exportRawDataToZIP(results);
-                  },
-                },
-                ...(additionalMenuOptions ? additionalMenuOptions : []),
-              ]}
-            />
-            <ReportSummary reports={selectedReports} />
-            <div className="h-10" />
-
-            {hasMeasures ? (
-              <>
-                {hasFps ? (
-                  <>
-                    <div className="mx-8 p-6 bg-dark-charcoal border border-gray-800 rounded-lg">
-                      <FPSReport results={averagedResults} />
-                    </div>
-                    <div className="h-10" />
-                  </>
-                ) : null}
-
-                <div className="mx-8 p-6 bg-dark-charcoal border border-gray-800 rounded-lg">
-                  <CPUReport results={averagedResults} />
-                </div>
-                <div className="h-10" />
-
-                <div className="mx-8 p-6 bg-dark-charcoal border border-gray-800 rounded-lg">
-                  <RAMReport results={averagedResults} />
-                </div>
-                <div className="h-10" />
-              </>
-            ) : null}
-          </div>
-
-          {hasVideos ? <VideoSection results={averagedResults} /> : null}
-        </div>
-      </VideoEnabledContext.Provider>
-
-      <IterationSelector
-        {...iterationSelector}
-        iterationCount={minIterationCount}
-        averagedIterationCount={formatIterationCount(reports)}
+    <div className="page">
+      <TopBar results={results} reports={reports} showBrand={showBrand} />
+      {isLive ? null : <Headline reports={reports} />}
+      <Toolbar
+        reports={reports}
+        iterationCount={Math.max(...reports.map((report) => report.getIterationCount()))}
+        selectedIteration={selectedIteration}
+        onSelectIteration={setSelectedIteration}
       />
-    </>
+      <ResultsTable
+        reports={reports}
+        selectedReports={selectedReports}
+        selectedIteration={selectedIteration}
+        onSelectIteration={setSelectedIteration}
+      />
+      {reports.some((report) => report.hasMeasures()) ? (
+        <>
+          <Timeline
+            reports={reports}
+            runs={runs}
+            selectedIteration={selectedIteration}
+            threadNames={threadNames}
+            duration={duration}
+            cursor={cursor}
+            isLive={isLive}
+            onPickMoment={showMoment}
+            videos={
+              selectedReports.some((report) => report.hasVideos()) ? (
+                <Videos
+                  clock={videoClock}
+                  reports={selectedReports}
+                  isAverage={
+                    selectedIteration === undefined &&
+                    reports.some((report) => report.getIterationCount() > 1)
+                  }
+                />
+              ) : null
+            }
+          />
+          <BusiestThreads
+            reports={reports}
+            selectedReports={selectedReports}
+            runs={runs}
+            duration={duration}
+            cursor={cursor}
+            shownThreadNames={threadNames}
+            onToggleThread={(name) =>
+              setChosenThreadNames(
+                threadNames.includes(name)
+                  ? threadNames.filter((threadName) => threadName !== name)
+                  : [...threadNames, name]
+              )
+            }
+          />
+        </>
+      ) : null}
+    </div>
   );
 };
 
-export const IterationsReporterView = ({
-  results,
-  additionalMenuOptions,
-  showBrand,
-}: {
-  results: TestCaseResult[];
-  additionalMenuOptions?: MenuOption[];
-  /** For a page that does not say where it comes from otherwise. */
-  showBrand?: boolean;
-}) => {
-  return results.length > 0 ? (
-    <Report results={results} additionalMenuOptions={additionalMenuOptions} showBrand={showBrand} />
-  ) : null;
-};
+export const IterationsReporterView = (props: Props) =>
+  props.results.length > 0 ? <Report {...props} /> : null;
 
 export const ReporterView = ({ measures }: { measures: Measure[] }) => (
   <>

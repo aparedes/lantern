@@ -128,25 +128,24 @@ describe("lantern measure interactive", () => {
     fireEvent.click(screen.getByText("Start Measuring"));
 
     // Initial report screen with no measures
-    await screen.findByText("Average Test Runtime");
+    await screen.findByText("Test runtime");
     await expectWebAppToMatchSnapshot("Web app with no measures yet");
 
     // Simulate measures being emitted on the device
     act(() => emitMeasures());
 
     // We should now see 1000ms of measures: 3 measures at 0/500/1000ms
-    await screen.findByText("1000 ms");
+    await screen.findByText("Busiest threads");
+    expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toContain("1.00s");
     // Find the score!
-    screen.getByText("47");
+    expect(screen.getByTestId("score").textContent).toBe("47");
 
-    // expand threads
-    await screen.findByText("Other threads");
-    fireEvent.click(screen.getByText("Other threads"));
+    await expectWebAppToMatchSnapshot("Web app with measures");
 
-    await expectWebAppToMatchSnapshot("Web app with measures and threads opened");
-
-    // Stop measuring
+    // Stop measuring: only then is there something to conclude
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
     fireEvent.click(screen.getByText("Stop Measuring"));
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toContain("locked for");
     await waitFor(() => expect(aTraceMock.kill).toHaveBeenCalled());
     await waitFor(() => expect(perfProfilerMock.kill).toHaveBeenCalled());
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { TestCaseResult } from "@lantern/types";
-import { IterationsReporterView, PageBackground } from "@lantern/web-reporter-ui";
+import { IterationsReporterView } from "@lantern/web-reporter-ui";
 
 // @ts-expect-error
 // oxlint-disable-next-line prefer-const
@@ -46,10 +46,5 @@ export function App() {
   // testCaseResults = useTimeSimulationResults();
   if (!testCaseResults) return null;
 
-  return (
-    <>
-      <PageBackground />
-      <IterationsReporterView results={testCaseResults} showBrand />
-    </>
-  );
+  return <IterationsReporterView results={testCaseResults} showBrand />;
 }

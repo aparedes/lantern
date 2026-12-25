@@ -78,7 +78,7 @@ const ErrorDialog = ({ message, onClose }: { message: string; onClose: () => voi
             type="button"
             onClick={onClose}
             autoFocus
-            className="rounded px-4 py-2 font-medium uppercase text-light-sky-blue hover:bg-light-sky-blue/10"
+            className="rounded px-4 py-2 font-medium uppercase text-sky-700 hover:bg-sky-700/10"
           >
             Close
           </button>

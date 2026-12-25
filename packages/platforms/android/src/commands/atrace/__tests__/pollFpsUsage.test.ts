@@ -8,14 +8,24 @@ describe("parseLine", () => {
         "<...>-14862 (-----) [001] ...1  5199.769518: tracing_mark_write: B|14862|Choreographer#doFrame"
       )
     ).toEqual({
-      ending: false,
+      type: "begin",
       methodName: "|14862|Choreographer#doFrame",
       timestamp: 5199769.518,
     });
 
     expect(
       parseLine("<...>-14862 (-----) [001] ...1  5199.779518: tracing_mark_write: E|14862")
-    ).toEqual({ ending: true, methodName: "|14862", timestamp: 5199779.518 });
+    ).toEqual({ type: "end", methodName: "|14862", timestamp: 5199779.518 });
+  });
+
+  it.each([
+    ["an async event which starts", "tracing_mark_write: S|14862|animator:alpha|77"],
+    ["an async event which ends", "tracing_mark_write: F|14862|animator:alpha|77"],
+    ["a counter", "tracing_mark_write: C|14862|pending|3"],
+    ["an instant", "tracing_mark_write: I|14862|resumed"],
+    ["a line of the kernel", "run_rebalance_domains: CPU5 FAILED TO GET"],
+  ])("does not take %s for a method", (_, event) => {
+    expect(parseLine(`<...>-14862 (-----) [001] ...1  5199.769518: ${event}`).type).toBe("other");
   });
 });
 
@@ -71,6 +81,29 @@ describe("getFrameTimes", () => {
     expect(frameParser.getFrameTimes(SAMPLE_ATRACES[1], "4808")).toEqual([
       14.663000017404556, 13.41499999165535,
     ]);
+  });
+
+  it("does not lose the frames in which an animation starts or ends", () => {
+    // Where Android writes them: an animation starts and ends while a frame runs its callbacks
+    const withAnimations = (trace: string, event: string) =>
+      trace.replace(
+        /^(.* tracing_mark_write: )B\|4808\|animation$/gm,
+        (line, prefix) => `${line}\n${prefix}${event}`
+      );
+    const frameParser = new FrameTimeParser();
+
+    expect(
+      frameParser.getFrameTimes(
+        withAnimations(SAMPLE_ATRACES[0], "S|4808|animator:alpha|77"),
+        "4808"
+      )
+    ).toEqual([22.782999992370605]);
+    expect(
+      frameParser.getFrameTimes(
+        withAnimations(SAMPLE_ATRACES[1], "F|4808|animator:alpha|77"),
+        "4808"
+      )
+    ).toEqual([14.663000017404556, 13.41499999165535]);
   });
 
   it("returns no frame times for an empty batch", () => {

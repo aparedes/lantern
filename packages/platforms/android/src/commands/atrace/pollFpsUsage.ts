@@ -4,7 +4,11 @@ export const parseLine = (
   line: string
 ): {
   timestamp: number;
-  ending: boolean;
+  /**
+   * Only methods begin and end inside one another. "other" is for what does not: the async events
+   * (an animation starts or ends), the counters, and the lines of the kernel itself.
+   */
+  type: "begin" | "end" | "other";
   methodName: string | undefined;
 } => {
   let regexMatching = line.match(/ (\d+\.\d+): tracing_mark_write: ([A-Z])(.*)/);
@@ -17,11 +21,11 @@ export const parseLine = (
     }
   }
 
-  const [, timestamp, beginOrEnd, methodName] = regexMatching;
+  const [, timestamp, marker, methodName] = regexMatching;
 
   return {
     timestamp: parseFloat(timestamp) * 1000,
-    ending: beginOrEnd === "E",
+    type: marker === "B" ? "begin" : marker === "E" ? "end" : "other",
     methodName,
   };
 };
@@ -41,9 +45,9 @@ export class FrameTimeParser {
       try {
         if (!line.includes("-" + pid + " ")) return;
 
-        const { timestamp, ending, methodName } = parseLine(line);
+        const { timestamp, type, methodName } = parseLine(line);
 
-        if (ending) {
+        if (type === "end") {
           this.methodStartedCount--;
           if (this.methodStartedCount <= 0) {
             if (this.doFrameStartedTimeStamp) {
@@ -53,14 +57,12 @@ export class FrameTimeParser {
 
             this.methodStartedCount = 0;
           }
-        } else {
-          if (methodName) {
-            if (methodName.includes("Choreographer#doFrame")) {
-              this.methodStartedCount = 1;
-              this.doFrameStartedTimeStamp = timestamp;
-            } else {
-              this.methodStartedCount++;
-            }
+        } else if (type === "begin") {
+          if (methodName?.includes("Choreographer#doFrame")) {
+            this.methodStartedCount = 1;
+            this.doFrameStartedTimeStamp = timestamp;
+          } else {
+            this.methodStartedCount++;
           }
         }
       } catch (error) {

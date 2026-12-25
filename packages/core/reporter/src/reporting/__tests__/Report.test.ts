@@ -294,8 +294,42 @@ describe("Report", () => {
     expect(report.getAverageMetrics().totalHighCpuTime).toBe(1.5);
   });
 
-  it("uses the score stored on the result when present", () => {
-    const report = new Report({ ...buildResult([SUCCESSFUL_ITERATION_1]), score: 12 });
-    expect(report.score).toBe(12);
+  describe("custom score", () => {
+    const iterations = [SUCCESSFUL_ITERATION_1, SUCCESSFUL_ITERATION_2];
+    const withoutCustomScore = new Report(buildResult(iterations));
+
+    it("uses the score stored on the result for the whole run", () => {
+      const report = new Report({ ...buildResult(iterations), score: 12 });
+
+      expect(report.score).toBe(12);
+      expect(report.getScoreType()).toBe("custom");
+    });
+
+    it("calculates the score of a single iteration, which the stored one does not cover", () => {
+      const report = new Report({ ...buildResult(iterations), score: 12 });
+
+      for (const index of [0, 1]) {
+        const iterationReport = report.selectIteration(index);
+        expect(iterationReport.score).toBe(withoutCustomScore.selectIteration(index).score);
+        expect(iterationReport.score).not.toBe(12);
+        expect(iterationReport.getScoreType()).toBe("standard");
+      }
+    });
+
+    it("has no score to tell apart when none is stored", () => {
+      expect(withoutCustomScore.getScoreType()).toBeUndefined();
+      expect(withoutCustomScore.selectIteration(0).getScoreType()).toBeUndefined();
+    });
+
+    it("calculates the score when the stored one is not a number", () => {
+      // What `JSON.stringify` makes of a `getScore` which returned NaN
+      const report = new Report({
+        ...buildResult(iterations),
+        score: null,
+      } as unknown as TestCaseResult);
+
+      expect(report.score).toBe(withoutCustomScore.score);
+      expect(report.getScoreType()).toBeUndefined();
+    });
   });
 });

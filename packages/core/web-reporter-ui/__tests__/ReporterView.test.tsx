@@ -12,7 +12,10 @@ describe("<ReporterView />", () => {
     ];
 
     const { baseElement } = render(<IterationsReporterView results={testCaseResults} />);
-    expect(screen.getAllByLabelText("Score")[0].textContent).toEqual("70");
+    expect(screen.getAllByLabelText("Score").map((score) => score.textContent)).toEqual([
+      "70",
+      "90",
+    ]);
 
     fireEvent.click(screen.getByText("Other threads"));
 
@@ -82,6 +85,42 @@ describe("<ReporterView />", () => {
 
     expect(getText(baseElement)).toMatchSnapshot();
     expect(baseElement.innerHTML).toMatchSnapshot();
+  });
+
+  describe("custom score", () => {
+    const base: TestCaseResult = require("../../../commands/report/src/example-reports/results1.json");
+    const getScores = () =>
+      screen.getAllByLabelText("Score").map((score) => {
+        const type = score.parentElement?.querySelector("[data-testid=score-type]");
+        return [score.textContent, type?.lastChild?.textContent];
+      });
+
+    it("tells the test's own score apart from the calculated ones", () => {
+      render(
+        <IterationsReporterView
+          results={[
+            { ...base, score: 12 },
+            { ...base, name: "b" },
+          ]}
+        />
+      );
+      expect(getScores()).toEqual([
+        ["12", "custom"],
+        ["70", undefined],
+      ]);
+
+      // It covers the whole run: each iteration shows a score of its own
+      fireEvent.click(screen.getByLabelText("Show each iteration individually"));
+      expect(getScores()).toEqual([
+        ["86", "standard"],
+        ["86", undefined],
+      ]);
+      fireEvent.click(screen.getByLabelText("See next iteration"));
+      expect(getScores()).toEqual([
+        ["66", "standard"],
+        ["66", undefined],
+      ]);
+    });
   });
 
   describe("uneven iterations", () => {

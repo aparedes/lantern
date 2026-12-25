@@ -41,6 +41,10 @@ export type TestCaseResultStatus = "SUCCESS" | "FAILURE"; // Todo: add "SUCCESS_
 
 export interface TestCaseResult {
   name: string;
+  /**
+   * Only there when the test has a `getScore` of its own: what it gave for the whole run, from 0
+   * to 100. Without it, the reports calculate the score from the measures.
+   */
   score?: number;
   status: TestCaseResultStatus;
   iterations: TestCaseIterationResult[];

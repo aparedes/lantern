@@ -16,9 +16,15 @@ export const getScoreClassName = (score: number) => {
   }
 };
 
+const SCORE_TYPE_EXPLANATIONS = {
+  custom: "Given by the test's own getScore, for the whole run",
+  standard: "Lantern's own score: the custom one covers the whole run, not a single iteration",
+};
+
 export const Score: FunctionComponent<Props> = ({ size = 152, report }) => {
   const displayPlaceholder = !report.hasMeasures();
   const score = displayPlaceholder ? 100 : report.score;
+  const scoreType = displayPlaceholder ? undefined : report.getScoreType();
 
   // Makes sure the arc is displayed when the score is 100, otherwise gets treated like 0
   const epsilon = 0.000001;
@@ -50,6 +56,19 @@ export const Score: FunctionComponent<Props> = ({ size = 152, report }) => {
       >
         {displayPlaceholder ? "" : roundToDecimal(score, 0)}
       </text>
+      {scoreType ? (
+        <text
+          x={100}
+          y={146}
+          dominantBaseline="central"
+          textAnchor="middle"
+          className="text-xl fill-neutral-400"
+          data-testid="score-type"
+        >
+          <title>{SCORE_TYPE_EXPLANATIONS[scoreType]}</title>
+          {scoreType}
+        </text>
+      ) : null}
     </svg>
   );
 };

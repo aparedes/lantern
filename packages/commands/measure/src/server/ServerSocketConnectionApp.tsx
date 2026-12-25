@@ -1,12 +1,17 @@
 import { PerformanceMeasurer } from "@lantern/e2e";
 import { Logger } from "@lantern/logger";
 import { profiler, getPlatform, getDeviceSpecs } from "@lantern/profiler";
-import { DeviceSpecs, Measure } from "@lantern/types";
 import React, { useCallback, useEffect } from "react";
 import { HostAndPortInfo } from "./components/HostAndPortInfo";
 import { SocketType, SocketEvents } from "../socket/socketInterface";
-import { useSocketState, updateMeasuresReducer, addNewResultReducer } from "../socket/socketState";
-import { useBundleIdControls } from "./useBundleIdControls";
+import {
+  endRunReducer,
+  setSpecsReducer,
+  startRunReducer,
+  updateMeasuresReducer,
+  useSocketState,
+} from "../socket/socketState";
+import { useAppList } from "./useAppList";
 import { useLogSocketEvents } from "../common/useLogSocketEvents";
 
 export const ServerSocketConnectionApp = ({ socket, url }: { socket: SocketType; url: string }) => {
@@ -23,56 +28,39 @@ export const ServerSocketConnectionApp = ({ socket, url }: { socket: SocketType;
   const stop = useCallback(async () => {
     const measurer = performanceMeasureRef.current;
     // Cleared, not just stopped: a START still waiting on the install or the refresh rate checks
-    // the ref to tell whether its run is still wanted, and would otherwise carry on and add an
-    // empty result — a RESET would even repopulate the results it just cleared.
+    // the ref to tell whether its run is still wanted, and would otherwise carry on. A measure
+    // still on its way does the same: the last result is not the one of its run any more.
     performanceMeasureRef.current = null;
     measurer?.forceStop();
-    setState({
-      isMeasuring: false,
-    });
+    setState(endRunReducer);
   }, [setState]);
 
-  useBundleIdControls(socket, setState, stop);
+  useAppList(socket, setState, state.isMeasuring);
 
   useEffect(() => {
-    const updateMeasures = (measures: Measure[]) =>
-      setState((state) => updateMeasuresReducer(state, measures));
-    const addNewResult = (bundleId: string, specs: DeviceSpecs) =>
-      setState((state) =>
-        addNewResultReducer(
-          state,
-          `${bundleId}${state.results.length > 0 ? ` (${state.results.length + 1})` : ""}`,
-          specs
-        )
-      );
+    socket.on(SocketEvents.START, async (bundleId) => {
+      setState((state) => startRunReducer(state, bundleId));
 
-    socket.on(SocketEvents.START, async () => {
-      setState({
-        isMeasuring: true,
-      });
-
-      if (!state.bundleId) {
-        Logger.error("No bundle id provided");
-        return;
-      }
-
-      const measurer = new PerformanceMeasurer(state.bundleId, {
+      const measurer = new PerformanceMeasurer(bundleId, {
         recordOptions: {
           record: false,
         },
       });
       performanceMeasureRef.current = measurer;
+      const isWanted = () => performanceMeasureRef.current === measurer;
 
       try {
         // Both can take seconds (binary push, iOS tunnel bring-up): awaited, not blocking, so
         // the terminal UI and the socket stay responsive meanwhile
         await profiler.installProfilerOnDevice();
         const specs = await getDeviceSpecs();
-        // Stopped (or restarted) while we were setting up: this run is no longer wanted
-        if (performanceMeasureRef.current !== measurer) return;
+        // Stopped (or restarted) while we were setting up
+        if (!isWanted()) return;
 
-        addNewResult(state.bundleId, specs);
-        await measurer.start(() => updateMeasures(measurer.measures || []));
+        setState((state) => setSpecsReducer(state, specs));
+        await measurer.start(() => {
+          if (isWanted()) setState((state) => updateMeasuresReducer(state, measurer.measures));
+        });
         // Rejects when the profiler never reports a first measure or exits early
         await measurer.waitUntilMeasuring();
         // Rejects when it exits later on: nothing else would tell that no more measures will come
@@ -83,9 +71,7 @@ export const ServerSocketConnectionApp = ({ socket, url }: { socket: SocketType;
         const message = error instanceof Error ? error.message : String(error);
         Logger.error(message);
         currentSocketRef.current.emit(SocketEvents.SEND_ERROR, message);
-        if (performanceMeasureRef.current === measurer) {
-          setState({ isMeasuring: false });
-        }
+        if (isWanted()) setState(endRunReducer);
       }
     });
 
@@ -103,7 +89,7 @@ export const ServerSocketConnectionApp = ({ socket, url }: { socket: SocketType;
       socket.removeAllListeners(SocketEvents.STOP);
       socket.removeAllListeners(SocketEvents.RESET);
     };
-  }, [setState, socket, state.bundleId, stop]);
+  }, [setState, socket, stop]);
 
   return (
     <>

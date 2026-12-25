@@ -3,10 +3,17 @@ import type { TypedSocket } from "./typedSocket";
 
 export interface SocketData {
   isMeasuring: boolean;
+  /** The app of the last run, the one going on included. */
   bundleId: string | null;
+  /** While measuring, the last one is the result of the run going on. */
   results: TestCaseResult[];
   platform: Platform;
-  apps: AppInfo[];
+  /** What tells the device apart from another one, e.g. "Pixel 7". Null until it has answered. */
+  deviceName: string | null;
+  /** What can be measured, see `Profiler.listApps`. Null until the device has answered. */
+  apps: AppInfo[] | null;
+  /** Why the apps could not be listed the last time. */
+  appsError: string | null;
 }
 
 export interface ServerToClientEvents {
@@ -20,11 +27,10 @@ export interface ServerToClientEvents {
 }
 
 export interface ClientToServerEvents {
-  start: () => void;
+  start: (bundleId: string) => void;
   stop: () => void;
   reset: () => void;
-  autodetectBundleId: () => void;
-  setBundleId: (bundleId: string) => void;
+  /** Asks for an up-to-date list of the apps: which one is open changes all the time. */
   listApps: () => void;
   /**
    * Asks for a full `updateState`. Sent by the web app once its listeners are registered: the
@@ -58,8 +64,6 @@ export enum SocketEvents {
   START = "start",
   STOP = "stop",
   RESET = "reset",
-  AUTODETECT_BUNDLE_ID = "autodetectBundleId",
-  SET_BUNDLE_ID = "setBundleId",
   LIST_APPS = "listApps",
   REQUEST_STATE = "requestState",
   UPDATE_STATE = "updateState",

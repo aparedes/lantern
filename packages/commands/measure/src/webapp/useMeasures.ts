@@ -1,10 +1,10 @@
 import { Measure } from "@lantern/types";
 import { useEffect, useState } from "react";
-import { SocketData, SocketEvents } from "../socket/socketInterface";
-import { appendMeasuresReducer } from "../socket/socketState";
-import { socket } from "./socket";
+import { ClientSocketType, SocketData, SocketEvents } from "../socket/socketInterface";
+import { appendMeasuresReducer, startRunReducer } from "../socket/socketState";
 
-export const useMeasures = () => {
+/** What the CLI knows, undefined until it has said so, and what can be asked of it. */
+export const useMeasures = (socket: ClientSocketType) => {
   const [state, setState] = useState<SocketData>();
 
   useEffect(() => {
@@ -22,31 +22,20 @@ export const useMeasures = () => {
       socket.off(SocketEvents.UPDATE_STATE, setState);
       socket.off(SocketEvents.ADD_MEASURES, addMeasures);
     };
-  }, []);
+  }, [socket]);
 
   return {
-    bundleId: state?.bundleId ?? null,
-    autodetect: () => {
-      socket.emit(SocketEvents.AUTODETECT_BUNDLE_ID);
+    state,
+    start: (bundleId: string) => {
+      // Without waiting for the CLI to say so: a second click would start a second run
+      setState((current) => (current ? startRunReducer(current, bundleId) : current));
+      socket.emit(SocketEvents.START, bundleId);
     },
-    setBundleId: (bundleId: string) => {
-      socket.emit(SocketEvents.SET_BUNDLE_ID, bundleId);
-    },
-    results: state?.results ?? [],
-    isMeasuring: state?.isMeasuring ?? false,
-    platform: state?.platform ?? "android",
-    apps: state?.apps ?? [],
+    stop: () => socket.emit(SocketEvents.STOP),
+    reset: () => socket.emit(SocketEvents.RESET),
     refreshApps: () => {
-      socket.emit(SocketEvents.LIST_APPS);
-    },
-    start: () => {
-      socket.emit(SocketEvents.START);
-    },
-    stop: () => {
-      socket.emit(SocketEvents.STOP);
-    },
-    reset: () => {
-      socket.emit(SocketEvents.RESET);
+      // Nothing to catch up on later: the CLI lists the apps by itself when the page connects
+      if (socket.connected) socket.emit(SocketEvents.LIST_APPS);
     },
   };
 };

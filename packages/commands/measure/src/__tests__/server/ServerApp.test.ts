@@ -172,21 +172,24 @@ describe("ServerApp", () => {
   });
 
   describe("WebSocket endpoint", () => {
+    const state: SocketData = {
+      isMeasuring: false,
+      bundleId: null,
+      results: [],
+      platform: "android",
+      deviceName: null,
+      apps: null,
+      appsError: null,
+    };
+
     it("round-trips typed events with the connected client", async () => {
-      const state: SocketData = {
-        isMeasuring: false,
-        bundleId: null,
-        results: [],
-        platform: "android",
-        apps: [],
-      };
       let connectionCount = 0;
 
       const server = createWebAppServer({
         port: 0,
         onConnection: (socket) => {
           connectionCount++;
-          socket.on(SocketEvents.SET_BUNDLE_ID, (bundleId) => {
+          socket.on(SocketEvents.START, (bundleId) => {
             socket.emit(SocketEvents.UPDATE_STATE, { ...state, bundleId });
           });
         },
@@ -194,7 +197,7 @@ describe("ServerApp", () => {
       servers.push(server);
 
       const client = await openWebSocket(server);
-      client.send(encodeFrame(SocketEvents.SET_BUNDLE_ID, ["com.example"]));
+      client.send(encodeFrame(SocketEvents.START, ["com.example"]));
 
       const frame = await nextFrame(client);
 
@@ -211,14 +214,8 @@ describe("ServerApp", () => {
         port: 0,
         onConnection: (socket) => {
           connections.push("connected");
-          socket.on(SocketEvents.SET_BUNDLE_ID, (bundleId) => {
-            socket.emit(SocketEvents.UPDATE_STATE, {
-              isMeasuring: false,
-              bundleId,
-              results: [],
-              platform: "android",
-              apps: [],
-            });
+          socket.on(SocketEvents.START, (bundleId) => {
+            socket.emit(SocketEvents.UPDATE_STATE, { ...state, bundleId });
           });
         },
       });
@@ -234,7 +231,7 @@ describe("ServerApp", () => {
       expect(closeEvent.reason).toBe("io server disconnect");
 
       // The surviving client still gets served.
-      second.send(encodeFrame(SocketEvents.SET_BUNDLE_ID, ["com.second"]));
+      second.send(encodeFrame(SocketEvents.START, ["com.second"]));
       const frame = await nextFrame(second);
       expect((frame.args[0] as SocketData).bundleId).toBe("com.second");
       expect(connections).toHaveLength(2);
@@ -248,7 +245,7 @@ describe("ServerApp", () => {
 
       client.send("not json at all");
       client.send(JSON.stringify({ nope: true }));
-      client.send(encodeFrame(SocketEvents.SET_BUNDLE_ID, ["com.example"]));
+      client.send(encodeFrame(SocketEvents.START, ["com.example"]));
 
       // The server is still up and serving HTTP after all of that.
       expect((await fetch(`http://localhost:${server.port}/`)).status).toBe(200);

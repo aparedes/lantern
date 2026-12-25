@@ -1,58 +1,43 @@
-import { Button, DeleteIcon, IterationsReporterView } from "@lantern/web-reporter-ui";
 import { useEffect } from "react";
-
-import { BundleIdSelector } from "./components/BundleIdSelector";
-import { StartButton } from "./components/StartButton";
-import { AppBar } from "./components/AppBar";
+import { ClientSocketType } from "../socket/socketInterface";
+import { platformLabel } from "./components/Brand";
+import { Dialog } from "./components/Dialog";
+import { MeasurePage } from "./MeasurePage";
+import { StartPage } from "./StartPage";
+import { useConnection } from "./useConnection";
 import { useMeasures } from "./useMeasures";
-import { SocketState } from "./components/SocketState";
-import { PlatformBadge, platformLabel } from "./components/PlatformBadge";
 
-export const MeasureWebApp = () => {
-  const {
-    autodetect,
-    bundleId,
-    start,
-    stop,
-    results,
-    isMeasuring,
-    reset,
-    setBundleId,
-    platform,
-    apps,
-    refreshApps,
-  } = useMeasures();
+export const MeasureWebApp = ({ socket }: { socket: ClientSocketType }) => {
+  const { state, start, stop, reset, refreshApps } = useMeasures(socket);
+  const { disconnection, error, dismissError } = useConnection(socket);
+  const platform = state?.platform;
 
   useEffect(() => {
-    document.title = `Lantern · ${platformLabel(platform)}`;
+    document.title = platform ? `Lantern · ${platformLabel(platform)}` : "Lantern";
   }, [platform]);
 
   return (
-    <div className="flex flex-col h-dvh">
-      <SocketState />
-      <AppBar>
-        <PlatformBadge platform={platform} />
-        <BundleIdSelector
-          autodetect={autodetect}
-          bundleId={bundleId}
-          onChange={setBundleId}
-          apps={apps}
-          platform={platform}
-          refreshApps={refreshApps}
+    <>
+      {state && (state.isMeasuring || state.results.length > 0) ? (
+        <MeasurePage
+          state={state}
+          disconnection={disconnection}
+          onStart={start}
+          onStop={stop}
+          onReset={reset}
+          onRefreshApps={refreshApps}
         />
-        {bundleId ? (
-          <div className="flex flex-row gap-2">
-            <StartButton start={start} stop={stop} isMeasuring={isMeasuring} />
-            <Button onClick={reset} icon={<DeleteIcon />} variant="secondary">
-              Reset
-            </Button>
-          </div>
-        ) : null}
-      </AppBar>
-      {/* Scrolls on its own: the buttons above stay in reach */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        <IterationsReporterView results={results} isLive={isMeasuring} />
-      </div>
-    </div>
+      ) : (
+        <StartPage
+          state={state}
+          disconnection={disconnection}
+          onStart={start}
+          onRefreshApps={refreshApps}
+        />
+      )}
+      {error ? (
+        <Dialog title="Something went wrong" description={error} onClose={dismissError} />
+      ) : null}
+    </>
   );
 };

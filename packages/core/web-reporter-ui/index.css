@@ -76,9 +76,8 @@
     --series-8: #eb6263;
   }
 
-  /* A page made for the dark theme only says so on its root element. */
   @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
+    :root {
       color-scheme: light;
       --page: #fbfaf7;
       --card: #ffffff;

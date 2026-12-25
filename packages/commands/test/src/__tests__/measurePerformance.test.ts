@@ -219,7 +219,29 @@ describe("measurePerformance", () => {
         onRunOver();
       });
 
-    it("fails the iteration and retries it once its run is over", async () => {
+    it("tells the run to stop", async () => {
+      const onStop = jest.fn();
+      runTest.mockImplementationOnce(async ({ signal }: { signal: AbortSignal }) => {
+        signal.addEventListener("abort", () => onStop(signal.reason.message));
+        await waitFor(() => mockPerformancePolling.isStarted());
+        mockPerformancePolling.end(EXIT_REASON);
+        // Goes on until then
+        await waitFor(() => signal.aborted);
+      });
+
+      const { measures } = await measurePerformance(
+        "com.example",
+        { run: runTest },
+        { iterationCount: 1, maxRetries: 1 }
+      );
+
+      expect(onStop.mock.calls).toEqual([
+        [`The profiler stopped while it was measuring: ${EXIT_REASON}`],
+      ]);
+      expect(measures.map(({ status }) => status)).toEqual(["FAILURE", "SUCCESS"]);
+    });
+
+    it("waits for a run which does not stop before it retries", async () => {
       const events: string[] = [];
       mockProfilerExit(() => events.push("run cut short is over"));
       runTest.mockImplementationOnce(async () => {
@@ -263,6 +285,61 @@ describe("measurePerformance", () => {
     });
   });
 
+  describe("afterTest", () => {
+    /** Runs one iteration and its retry, `failingSteps` throwing the first time they run */
+    const runWithRetry = async (failingSteps: string[], maxRetries = 1) => {
+      const steps: string[] = [];
+      const step = (name: string) => async () => {
+        const isFirstTime = !steps.includes(name);
+        steps.push(name);
+        if (isFirstTime && failingSteps.includes(name)) throw new Error(`${name} failed`);
+      };
+      const result = await measurePerformance(
+        "com.example",
+        { beforeTest: step("before"), run: step("run"), afterTest: step("after") },
+        { iterationCount: 1, maxRetries }
+      ).catch((error: Error) => error);
+
+      return { steps, result };
+    };
+
+    it("runs after a failed test too, before its retry", async () => {
+      const { steps } = await runWithRetry(["run"]);
+      expect(steps).toEqual(["before", "run", "after", "before", "run", "after"]);
+    });
+
+    it("runs when beforeTest failed, which may have done part of its work", async () => {
+      const { steps } = await runWithRetry(["before"]);
+      expect(steps).toEqual(["before", "after", "before", "run", "after"]);
+    });
+
+    it("runs after the last failure, when no retry is left", async () => {
+      const { steps, result } = await runWithRetry(["run"], 0);
+      expect(steps).toEqual(["before", "run", "after"]);
+      expect(result).toEqual(new Error("Max number of retries reached."));
+    });
+
+    it("fails the iteration when it fails, and does not run twice for it", async () => {
+      const { steps } = await runWithRetry(["after"]);
+      expect(steps).toEqual(["before", "run", "after", "before", "run", "after"]);
+    });
+
+    it("does not hide why the test failed when it fails as well", async () => {
+      const logError = spyOn(Logger, "error");
+      try {
+        const { steps } = await runWithRetry(["run", "after"]);
+        expect(steps).toEqual(["before", "run", "after", "before", "run", "after"]);
+        expect(logError.mock.calls.flat()).toEqual([
+          "Could not clean up after the failed test: after failed",
+          "Iteration 1/1 failed: run failed",
+          "Ignoring measure and retrying... (retry 1/1)",
+        ]);
+      } finally {
+        logError.mockRestore();
+      }
+    });
+  });
+
   it("throws an error if no measures are returned", async () => {
     runTest.mockImplementationOnce(async () => Promise.resolve());
     await expect(
@@ -298,7 +375,11 @@ describe("measurePerformance", () => {
 });
 
 describe("PerformanceMeasurer", () => {
-  const neverEndingTask = () => new Promise<void>(() => {});
+  /** Would go on forever, but fails once told to stop, like a test command does */
+  const endlessTask = (signal: AbortSignal) =>
+    new Promise<void>((_, reject) => {
+      signal.addEventListener("abort", () => reject(new Error("The task was stopped")));
+    });
 
   it("rejects waitUntilMeasuring() when the profiler never starts measuring", async () => {
     mockPerformancePolling.startsMeasuring = false;
@@ -328,7 +409,7 @@ describe("PerformanceMeasurer", () => {
     await expect(measuring).resolves.toBeUndefined();
   });
 
-  it("fails runWhileMeasuring() while the task still runs when the profiler never starts", async () => {
+  it("stops the task and fails runWhileMeasuring() when the profiler never starts", async () => {
     mockPerformancePolling.startsMeasuring = false;
     const measurer = new PerformanceMeasurer("com.example", {
       recordOptions: { record: false },
@@ -336,25 +417,42 @@ describe("PerformanceMeasurer", () => {
     });
     await measurer.start();
 
-    const task = jest.fn(neverEndingTask);
+    const task = jest.fn(endlessTask);
     await expect(measurer.runWhileMeasuring(task)).rejects.toThrowError(
       "The profiler did not start measuring within 100ms"
     );
     expect(task).toHaveBeenCalled();
   });
 
-  it("fails runWhileMeasuring() as soon as the profiler exits", async () => {
+  it("stops the task and fails runWhileMeasuring() as soon as the profiler exits", async () => {
     mockPerformancePolling.startsMeasuring = false;
     const measurer = new PerformanceMeasurer("com.example", {
       recordOptions: { record: false },
     });
     await measurer.start();
 
-    const running = measurer.runWhileMeasuring(neverEndingTask);
+    const running = measurer.runWhileMeasuring(endlessTask);
     mockPerformancePolling.end("lantern-android-profiler exited unexpectedly (code 1)");
 
     await expect(running).rejects.toThrowError(
       "The profiler stopped before it started measuring: lantern-android-profiler exited unexpectedly (code 1)"
+    );
+  });
+
+  it("fails runWhileMeasuring() when the profiler exited, even if the task went well", async () => {
+    const measurer = new PerformanceMeasurer("com.example", {
+      recordOptions: { record: false },
+    });
+    await measurer.start();
+    await measurer.waitUntilMeasuring();
+
+    const running = measurer.runWhileMeasuring(async () => {
+      mockPerformancePolling.end("lantern-android-profiler exited unexpectedly (code 255)");
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    await expect(running).rejects.toThrowError(
+      "The profiler stopped while it was measuring: lantern-android-profiler exited unexpectedly (code 255)"
     );
   });
 

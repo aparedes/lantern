@@ -152,16 +152,37 @@ export class PerformanceMeasurer {
   }
 
   /**
-   * Runs `task` while waiting for the profiler to start measuring, and fails as soon as the
-   * profiler cannot, rather than once `task` is over. The wait cannot come before `task`: on
-   * Android the profiler only takes its first sample once the app runs, and the app may be
-   * launched by `task` itself (see `START_MEASURING_TIMEOUT`).
+   * Runs `task`, and fails if the profiler does in the meantime: it never started measuring, or
+   * exited on its own. `signal` then tells `task` to stop right away, but it is always waited for:
+   * whatever comes next (e.g. a retry) must not run on top of it.
+   *
+   * The profiler is not waited for before running `task`: on Android it only takes its first
+   * sample once the app runs, and the app may be launched by `task` itself (see
+   * `START_MEASURING_TIMEOUT`).
    */
-  runWhileMeasuring<T>(task: () => Promise<T> | T): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      this.waitUntilMeasuring().catch(reject);
-      Promise.resolve().then(task).then(resolve, reject);
-    });
+  async runWhileMeasuring<T>(task: (signal: AbortSignal) => Promise<T> | T): Promise<T> {
+    const abortController = new AbortController();
+    const { signal } = abortController;
+    let isTaskOver = false;
+
+    this.waitUntilMeasuring()
+      .then(() => this.waitUntilStopped())
+      .catch((error: Error) => {
+        if (isTaskOver) return;
+        Logger.info("The profiler failed, stopping the test");
+        abortController.abort(error);
+      });
+
+    try {
+      const result = await task(signal);
+      signal.throwIfAborted();
+      return result;
+    } catch (error) {
+      // A stopped task most likely fails too, but only because of what stopped it
+      throw signal.aborted ? signal.reason : error;
+    } finally {
+      isTaskOver = true;
+    }
   }
 
   forceStop() {

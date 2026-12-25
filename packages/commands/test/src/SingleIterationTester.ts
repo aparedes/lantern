@@ -8,7 +8,12 @@ import { PerformanceMeasurer } from "./PerformanceMeasurer";
 
 export interface TestCase {
   beforeTest?: () => Promise<void> | void;
-  run: () => Promise<void> | void;
+  /**
+   * `signal` is aborted when the profiler fails: the iteration cannot succeed anymore, and the test
+   * should stop then, since a retry only starts once it is over.
+   */
+  run: (options: { signal: AbortSignal }) => Promise<void> | void;
+  /** Runs after every iteration, whether it succeeded or not */
   afterTest?: () => Promise<void> | void;
   duration?: number;
   getScore?: (result: AveragedTestCaseResult) => number;
@@ -56,18 +61,18 @@ export class SingleIterationTester {
 
   public async executeTestCase(): Promise<void> {
     const { beforeTest, run, afterTest, duration } = this.testCase;
+    let isCleanUpDue = true;
 
     try {
       if (beforeTest) await beforeTest();
 
       await this.performanceMeasurer.start();
       // The test itself may launch the app the profiler is waiting for: do not gate it on the
-      // first sample, but do fail it as soon as the profiler gives up
-      await this.performanceMeasurer.runWhileMeasuring(run);
-      // Fails if the profiler exited in the middle of the run. That is only looked at once the run
-      // is over: nothing stops a test command, and a retry must not run on top of it
+      // first sample, but do stop it as soon as the profiler gives up
+      await this.performanceMeasurer.runWhileMeasuring((signal) => run({ signal }));
       const measures = await this.performanceMeasurer.stop(duration);
 
+      isCleanUpDue = false;
       if (afterTest) await afterTest();
 
       this.setCurrentTestCaseIterationResult(measures, "SUCCESS");
@@ -97,7 +102,22 @@ export class SingleIterationTester {
         },
         "FAILURE"
       );
+      if (isCleanUpDue) await this.cleanUpAfterFailure();
       throw error;
+    }
+  }
+
+  /** The next iteration, or the retry of this one, must not start from what the test left behind */
+  private async cleanUpAfterFailure() {
+    try {
+      await this.testCase.afterTest?.();
+    } catch (error) {
+      // The failure of the test is the one worth reporting, and may well explain this one
+      Logger.error(
+        `Could not clean up after the failed test: ${
+          error instanceof Error ? error.message : "unknown error"
+        }`
+      );
     }
   }
 

@@ -7,5 +7,6 @@ export * from "./utils/round";
 export * from "./reporting/cpu";
 export * from "./reporting/ram";
 export * from "./reporting/fps";
-export { canComputeHighCpuUsage } from "./reporting/highCpu";
+export { canComputeHighCpuUsage, HIGH_CPU_USAGE_THRESHOLD } from "./reporting/highCpu";
 export type { MetricChange } from "./reporting/comparison";
+export type { Moment } from "./reporting/moments";

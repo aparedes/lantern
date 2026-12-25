@@ -99,18 +99,19 @@ export const isProMotionModel = (productType: string) => {
   const variant = Number(minor);
 
   if (family === "iPhone") {
-    // The whole iPhone 17 line (iPhone18,x and later generations) ships ProMotion.
-    return PROMOTION_IPHONES.has(productType) || gen >= 18;
+    // From the iPhone 17 line on (iPhone18,x) they all ship ProMotion, except the 17e.
+    return PROMOTION_IPHONES.has(productType) || (gen >= 18 && productType !== "iPhone18,5");
   }
 
   // iPad Pro only: 10.5"/12.9" 2nd gen (iPad7,1-4), 2018/2020 (iPad8,x), M1 (iPad13,4-11),
-  // M2 (iPad14,3-6), M4 (iPad16,3-6). Air and mini are 60 Hz.
+  // M2 (iPad14,3-6), M4 (iPad16,3-6), M5 (iPad17,1-4). Air and mini are 60 Hz.
   return (
     (gen === 7 && variant <= 4) ||
     gen === 8 ||
     (gen === 13 && variant >= 4 && variant <= 11) ||
     (gen === 14 && variant >= 3 && variant <= 6) ||
-    (gen === 16 && variant >= 3 && variant <= 6)
+    (gen === 16 && variant >= 3 && variant <= 6) ||
+    (gen === 17 && variant <= 4)
   );
 };
 
@@ -388,7 +389,10 @@ export class IOSProfiler implements Profiler {
 
     const { model } = await this.resolveDevice();
     this.refreshRate = model && isProMotionModel(model) ? 120 : 60;
-    Logger.info(`Target frame rate: ${this.refreshRate} Hz${model ? ` (${model})` : ""}`);
+    // Every new device can prove the table wrong, and a wrong rate goes unnoticed in the score
+    Logger.info(
+      `Target frame rate: ${this.refreshRate} Hz${model ? ` (${model})` : ""}, set LANTERN_IOS_REFRESH_RATE if that is wrong`
+    );
 
     return this.refreshRate;
   }

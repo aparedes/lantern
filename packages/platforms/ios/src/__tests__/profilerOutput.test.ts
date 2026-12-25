@@ -37,6 +37,7 @@ const binaryDevice = (udid: string, connectionType = "Usb") => ({
 });
 
 const debug = spyOn(Logger, "debug").mockImplementation(() => {});
+const info = spyOn(Logger, "info").mockImplementation(() => {});
 const warn = spyOn(Logger, "warn").mockImplementation(() => {});
 const error = spyOn(Logger, "error").mockImplementation(() => {});
 
@@ -47,6 +48,7 @@ afterEach(() => {
   // Back to the real clock, even when a test that fixed it failed
   setSystemTime();
   debug.mockClear();
+  info.mockClear();
   warn.mockClear();
   error.mockClear();
 });
@@ -150,12 +152,22 @@ describe("IOSProfiler devices", () => {
     await expect(unknown).rejects.toThrow(`Unknown iOS device "nope" (connected: ${UDID})`);
   });
 
-  it("deduces the refresh rate from the resolved device's model", async () => {
+  it("deduces the refresh rate from the resolved device's model, and tells how to correct it", async () => {
     const profiler = new IOSProfiler();
     const rate = profiler.detectDeviceRefreshRate();
     await answerDevices(await currentChild(), [UDID]);
 
     expect(await rate).toBe(120);
+    expect(info).toHaveBeenCalledWith(expect.stringContaining("LANTERN_IOS_REFRESH_RATE"));
+  });
+
+  it("takes the refresh rate from LANTERN_IOS_REFRESH_RATE when set", async () => {
+    process.env.LANTERN_IOS_REFRESH_RATE = "60";
+    try {
+      expect(await new IOSProfiler().detectDeviceRefreshRate()).toBe(60);
+    } finally {
+      delete process.env.LANTERN_IOS_REFRESH_RATE;
+    }
   });
 
   it("dispose() ends the serve child", async () => {

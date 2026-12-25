@@ -3,6 +3,7 @@ import { Report } from "@lantern/reporter";
 import { TestCaseResult } from "@lantern/types";
 import { LanternIcon } from "../components/icons/LanternIcon";
 import { QuietButton } from "../components/QuietButton";
+import { keepUnits } from "../components/keepUnits";
 import { exportRawDataToZIP } from "../../utils/reportRawDataExport";
 import { describeRun } from "./describeRun";
 import { summarizeAsMarkdown } from "./summarizeAsMarkdown";
@@ -61,7 +62,7 @@ export const TopBar = ({
         </>
       ) : null}
       <span className="text-dim" data-testid="run-description">
-        {describeRun(reports)}
+        {keepUnits(describeRun(reports))}
       </span>
     </div>
     <div className="flex flex-wrap gap-2.5">

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Report } from "@lantern/reporter";
 import { BreakableText } from "../../components/BreakableText";
+import { keepUnits } from "../../components/keepUnits";
 import { ResultMark } from "../../components/ResultMark";
 import { getSeriesColor } from "../../theme/colors";
 import { describeDevice, haveSameDevice } from "../describeRun";
@@ -126,7 +127,9 @@ export const ResultsTable = ({
                           {baselineReport && selectedReport === baselineReport ? (
                             <div>baseline</div>
                           ) : null}
-                          {deviceLine ? <div data-testid="device-specs">{deviceLine}</div> : null}
+                          {deviceLine ? (
+                            <div data-testid="device-specs">{keepUnits(deviceLine)}</div>
+                          ) : null}
                           <ShortIterationsNote report={report} />
                         </div>
                       </div>

@@ -1,4 +1,5 @@
 import { Report, roundToDecimal } from "@lantern/reporter";
+import { keepUnits } from "../../components/keepUnits";
 import { describeLostPoints, getLostPoints } from "../describeLostPoints";
 
 const SCORE_TYPE_EXPLANATIONS = {
@@ -58,7 +59,7 @@ export const ScoreCell = ({ report, color }: { report: Report; color: string }) 
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         <ScoreBar report={report} color={color} />
         <p data-testid="lost-points" className="text-dim text-[13px] leading-snug">
-          {describeLostPoints(report)}
+          {keepUnits(describeLostPoints(report))}
         </p>
       </div>
     </div>
